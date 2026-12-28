@@ -4,8 +4,8 @@ import { eventLifecycleRoutes } from './features/event-lifecycle/routes'
 import { authenticationRoutes } from './features/authentication/routes'
 import { organizationMembershipRoutes } from './features/organization-membership/routes'
 import { Toaster } from 'sonner'
-import { AuthProvider } from './features/authentication/context'
-import { RequireAuth } from './features/authentication/guards'
+import { AuthProvider } from './features/authentication/context/AuthContext'
+import { RequireAuth } from './features/authentication/components/guards'
 import { AppShell } from './components/AppShell'
 
 function AppRoutes() {

@@ -10,7 +10,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ubb.genai.eventlifecycle.shared.port.CurrentUserProvider;
+import com.ubb.genai.eventlifecycle.shared.ports.CurrentUserProvider;
 import com.ubb.genai.organizations.api.OrganizationProblem;
 import com.ubb.genai.organizations.domain.JoinRequestStatus;
 import com.ubb.genai.organizations.domain.OrganizationRole;
@@ -22,6 +22,7 @@ import com.ubb.genai.organizations.persistence.OrganizationEntity;
 import com.ubb.genai.organizations.persistence.OrganizationMembershipEntity;
 import com.ubb.genai.organizations.persistence.OrganizationMembershipRepository;
 import com.ubb.genai.organizations.persistence.OrganizationRepository;
+import com.ubb.genai.organizations.ports.UserDirectory;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;

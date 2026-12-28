@@ -31,6 +31,35 @@ The requesting student selected the separate SPA and PostgreSQL/JPA/Flyway in AD
 
 These are logical capabilities within the accepted modular-monolith direction, not created modules or an approved detailed package/API design. Concrete contracts (endpoints, DTOs, errors, schema, migrations) will be defined for each approved slice. The relationships refine the current baseline and do not reuse the historical Event-only model from `Project/`.
 
+## Module directory layout
+
+Decision D-013. Code is grouped by feature first and by layer second. A layer folder exists only when the module has code for it.
+
+Backend, under `backend/src/main/java/com/ubb/genai/`:
+
+| Folder | Contents |
+|---|---|
+| `api` | REST controllers, request/response records, exception handlers and output formats such as CSV |
+| `application` | Use-case services, access policies and scheduled jobs |
+| `domain` | Entities without a separate persistence model, value types, enums and pure business rules |
+| `persistence` | Repositories and JPA entities that are separate from the domain model |
+| `ports` | Interfaces the module needs other modules to implement |
+| `integration` | Adapters that implement another module's ports |
+| `config` | Spring configuration owned by the module |
+
+The modules are `auth`, `organizations`, `events.authoring` and `eventlifecycle`. The last one is split into `feedback`, `lifecycle`, `reports`, `search` and `shared`, each with the layers above. The top-level `config` package holds application-wide configuration. Tests mirror the package of the class they test. `domain` code must not import from `api`, `application`, `persistence` or `integration`.
+
+Frontend, under `frontend/src/`:
+
+| Folder | Contents |
+|---|---|
+| `features/<feature>/api` | Typed calls to the backend |
+| `features/<feature>/pages` | Route-level pages with their tests |
+| `features/<feature>/components` | Components used only by that feature |
+| `features/<feature>/context`, `features/<feature>/lib` | React context and helpers, when needed |
+| `features/<feature>/routes.tsx` | The feature's route definitions |
+| `components`, `lib` | Code shared by several features, including the HTTP client in `lib/api` |
+
 ## Flow and integrity
 
 UI → API/controller (format validation and authentication) → use case (context authorization and BRs) → persistence (invariants) → domain result translated into the HTTP contract. Controllers should not implement FIFO or ad hoc permissions. Recommendation: simple business interfaces and consistent error contracts; store only necessary data and do not expose personal email addresses.

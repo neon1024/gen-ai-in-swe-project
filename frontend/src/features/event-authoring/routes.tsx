@@ -1,7 +1,7 @@
 import type { RouteObject } from 'react-router'
-import { EventAuthoringPage } from './EventAuthoringPage'
-import { MyEventsPage } from './MyEventsPage'
-import { NewEventPage } from './NewEventPage'
+import { EventAuthoringPage } from './pages/EventAuthoringPage'
+import { MyEventsPage } from './pages/MyEventsPage'
+import { NewEventPage } from './pages/NewEventPage'
 
 export const eventAuthoringRoutes: RouteObject[] = [
   { path: '/authoring/events', element: <MyEventsPage /> },

@@ -1,4 +1,4 @@
-import { apiFetch } from './client'
+import { apiFetch } from '../../../lib/api/client'
 import type { FeedbackEligibilityView, FeedbackSummary, GiveFeedbackRequest, GiveFeedbackResponse } from './types'
 
 export function getEligibility(activityId: string): Promise<FeedbackEligibilityView> {

@@ -24,7 +24,7 @@ Main is e021b231a0018df82cffb59ac63e8f98688abf91 and contains only Spring bootst
 
 ## B. Proposed domain model
 
-Use com.ubb.genai.events.authoring with api/application/domain/persistence/ports as needed, without separate layers that merely forward calls. EventAuthoringService coordinates real domain rules and repositories. Avoid a second global Event model; this is the proposed canonical authoring-owned aggregate to be reconciled with lifecycle consumers.
+Use com.ubb.genai.events.authoring with api/application/domain/persistence/ports/integration/config as needed, without separate layers that merely forward calls. EventAuthoringService coordinates real domain rules and repositories. Avoid a second global Event model; this is the proposed canonical authoring-owned aggregate to be reconciled with lifecycle consumers.
 
 | Concept | Proposed fields / types | Invariants and references |
 |---|---|---|

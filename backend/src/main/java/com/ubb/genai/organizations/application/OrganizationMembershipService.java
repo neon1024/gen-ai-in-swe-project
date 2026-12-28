@@ -1,6 +1,6 @@
 package com.ubb.genai.organizations.application;
 
-import com.ubb.genai.eventlifecycle.shared.port.CurrentUserProvider;
+import com.ubb.genai.eventlifecycle.shared.ports.CurrentUserProvider;
 import com.ubb.genai.organizations.api.JoinRequestView;
 import com.ubb.genai.organizations.api.MemberView;
 import com.ubb.genai.organizations.api.OrganizationCard;
@@ -15,6 +15,7 @@ import com.ubb.genai.organizations.persistence.OrganizationEntity;
 import com.ubb.genai.organizations.persistence.OrganizationMembershipEntity;
 import com.ubb.genai.organizations.persistence.OrganizationMembershipRepository;
 import com.ubb.genai.organizations.persistence.OrganizationRepository;
+import com.ubb.genai.organizations.ports.UserDirectory;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;

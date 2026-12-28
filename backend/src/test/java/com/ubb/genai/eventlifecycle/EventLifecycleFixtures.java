@@ -1,9 +1,9 @@
 package com.ubb.genai.eventlifecycle;
 
-import com.ubb.genai.eventlifecycle.shared.model.ActivityVisibility;
-import com.ubb.genai.eventlifecycle.shared.model.EventCategory;
-import com.ubb.genai.eventlifecycle.shared.model.LifecycleActivity;
-import com.ubb.genai.eventlifecycle.shared.model.LifecycleEvent;
+import com.ubb.genai.eventlifecycle.shared.domain.ActivityVisibility;
+import com.ubb.genai.eventlifecycle.shared.domain.EventCategory;
+import com.ubb.genai.eventlifecycle.shared.domain.LifecycleActivity;
+import com.ubb.genai.eventlifecycle.shared.domain.LifecycleEvent;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;

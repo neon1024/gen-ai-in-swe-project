@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ApiError } from '../../event-lifecycle/api/client'
-import { verifyEmail, resendVerificationEmail } from '../api'
+import { ApiError } from '../../../lib/api/client'
+import { verifyEmail, resendVerificationEmail } from '../api/authentication'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 

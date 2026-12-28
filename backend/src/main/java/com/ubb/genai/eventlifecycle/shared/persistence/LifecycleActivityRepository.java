@@ -1,6 +1,6 @@
 package com.ubb.genai.eventlifecycle.shared.persistence;
 
-import com.ubb.genai.eventlifecycle.shared.model.LifecycleActivity;
+import com.ubb.genai.eventlifecycle.shared.domain.LifecycleActivity;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 

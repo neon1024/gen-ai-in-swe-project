@@ -1,6 +1,6 @@
 package com.ubb.genai.organizations.persistence;
 
-import com.ubb.genai.eventlifecycle.shared.port.EventRole;
+import com.ubb.genai.eventlifecycle.shared.ports.EventRole;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

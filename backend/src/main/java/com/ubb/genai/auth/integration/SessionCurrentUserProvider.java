@@ -1,6 +1,6 @@
 package com.ubb.genai.auth.integration;
 
-import com.ubb.genai.eventlifecycle.shared.port.CurrentUserProvider;
+import com.ubb.genai.eventlifecycle.shared.ports.CurrentUserProvider;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
