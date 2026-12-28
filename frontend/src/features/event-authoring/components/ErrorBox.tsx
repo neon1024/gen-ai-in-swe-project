@@ -1,3 +1,4 @@
+import { Notice } from '../../../components/ui/notice'
 import type { AuthoringError } from '../api/authoring'
 
 export function ErrorBox({ error }: { error: AuthoringError | string | null }) {
@@ -5,13 +6,13 @@ export function ErrorBox({ error }: { error: AuthoringError | string | null }) {
   const text = typeof error === 'string' ? error : error.message
   const violations = typeof error === 'string' ? [] : error.violations
   return (
-    <div role="alert" className="mb-4 rounded bg-red-100 p-3 text-red-800">
+    <Notice tone="error">
       <p>{text}</p>
       {violations.length > 0 && (
         <ul className="list-disc pl-5">
           {violations.map((v, i) => <li key={i}>{v.message}</li>)}
         </ul>
       )}
-    </div>
+    </Notice>
   )
 }

@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { CATEGORIES, createDraft, type Category } from '../api/authoring'
-import { field, useRun } from '../lib/helpers'
+import { Button } from '../../../components/ui/button'
+import { PageHeader } from '../../../components/ui/page-header'
+import { useRun } from '../lib/helpers'
 import { ErrorBox } from '../components/ErrorBox'
 import { organizationMembershipApi, type OrganizationMembership } from '../../organization-membership/api/organizationMembershipService'
 
@@ -34,35 +36,32 @@ export function NewEventPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-4">
-      <header>
-        <p className="text-sm font-medium uppercase tracking-wide text-gray-600">New event</p>
-        <h1 className="text-2xl font-semibold">Create a draft event</h1>
-        <p className="mt-2 text-gray-700">
-          Start with the basics. After creating the draft you add activities and publish it.
-        </p>
-      </header>
+    <main className="page page-narrow">
+      <PageHeader
+        title="Create a draft event"
+        lede="Start with the basics. After creating the draft you add activities and publish it."
+      />
       <ErrorBox error={error} />
-      <form onSubmit={submit} className="space-y-4 rounded-lg border border-gray-200 bg-white p-4">
-        <label className="block">Organization
-          <select name="organizationRef" required className={field}>
+      <form onSubmit={submit} className="panel form-stack">
+        <label className="field-label">Organization
+          <select name="organizationRef" required className="control">
             {organizations?.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
         </label>
         {organizations?.length === 0 && (
-          <p role="status" className="text-sm text-gray-700">
+          <p role="status" className="meta">
             You need the Organizer or Org Admin role in an organization to create events.
           </p>
         )}
-        <label className="block">Title<input name="title" required placeholder="For example: Intro to machine learning" className={field} /></label>
-        <label className="block sm:w-64">Category
-          <select value={category} onChange={(e) => setCategory(e.target.value as Category)} className={field}>
+        <label className="field-label">Title<input name="title" required placeholder="For example: Intro to machine learning" className="control" /></label>
+        <label className="field-label sm:w-64">Category
+          <select value={category} onChange={(e) => setCategory(e.target.value as Category)} className="control">
             {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
-        <label className="block">Description<textarea name="description" required rows={4} placeholder="What will participants do or learn?" className={field} /></label>
+        <label className="field-label">Description<textarea name="description" required rows={4} placeholder="What will participants do or learn?" className="control" /></label>
         <div className="flex justify-end">
-          <button type="submit" disabled={!organizations?.length} className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">Create draft</button>
+          <Button type="submit" disabled={!organizations?.length}>Create draft</Button>
         </div>
       </form>
     </main>

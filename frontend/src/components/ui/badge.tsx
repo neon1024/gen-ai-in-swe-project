@@ -1,7 +1,15 @@
 import { type HTMLAttributes } from 'react'
 import { cn } from '../../lib/utils'
 
-export function Badge({ className, variant = 'default', ...props }: HTMLAttributes<HTMLDivElement> & { variant?: 'default' | 'secondary' | 'outline' | 'destructive' }) {
-  const styles = { default: 'border-transparent bg-primary text-primary-foreground', secondary: 'border-transparent bg-secondary text-secondary-foreground', outline: 'text-foreground', destructive: 'border-transparent bg-destructive text-destructive-foreground' }
-  return <div className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors', styles[variant], className)} {...props} />
+export type BadgeVariant = 'default' | 'success' | 'warning' | 'destructive'
+
+const variants: Record<BadgeVariant, string> = {
+  default: 'bg-muted text-muted-foreground',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
+  destructive: 'bg-destructive-soft text-destructive',
+}
+
+export function Badge({ className, variant = 'default', ...props }: HTMLAttributes<HTMLSpanElement> & { variant?: BadgeVariant }) {
+  return <span className={cn('inline-flex w-fit items-center rounded-sm px-2 py-0.5 text-[.8125rem] font-semibold', variants[variant], className)} {...props} />
 }

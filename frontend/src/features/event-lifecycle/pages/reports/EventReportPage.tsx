@@ -3,12 +3,17 @@ import { useParams } from 'react-router'
 import { ApiError } from '../../../../lib/api/client'
 import { downloadReportCsv, getReport } from '../../api/reports'
 import type { ActivityState, EventReport } from '../../api/types'
+import { Button } from '../../../../components/ui/button'
+import { Notice } from '../../../../components/ui/notice'
+import { PageHeader } from '../../../../components/ui/page-header'
 import { FeedbackPanel } from '../../components/FeedbackPanel'
 
 const STATE_LABELS: Record<ActivityState, string> = {
   SCHEDULED: 'Scheduled',
   CANCELLED: 'Cancelled',
 }
+
+const NUMERIC_HEADINGS = ['Confirmed', 'Waitlist', 'Cancellations', 'Attendance', 'Average rating']
 
 const DASH = '—'
 
@@ -66,28 +71,24 @@ export function EventReportPage() {
     })
   }
 
-  const cell = ''
-
   return (
-    <main className="page report-page">
+    <main className="page">
       {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
+        <Notice tone="error">{error}</Notice>
       )}
       {report && (
         <>
-          <h1>Report: {report.eventTitle}</h1>
-          <button type="button" onClick={download} className="button secondary report-download">
-            Download CSV
-          </button>
+          <PageHeader
+            title={`Report: ${report.eventTitle}`}
+            actions={<Button type="button" variant="outline" onClick={download}>Download CSV</Button>}
+          />
           <div className="report-table-wrap">
             <table className="report-table">
               <thead>
                 <tr>
                   {['Activity', 'Start', 'Status', 'Confirmed', 'Waitlist', 'Cancellations', 'Attendance', 'Average rating', 'Feedback'].map(
                     (heading) => (
-                      <th key={heading} scope="col" className={cell}>
+                      <th key={heading} scope="col" className={NUMERIC_HEADINGS.includes(heading) ? 'numeric' : undefined}>
                         {heading}
                       </th>
                     ),
@@ -101,29 +102,30 @@ export function EventReportPage() {
                   return (
                     <Fragment key={row.activityId}>
                       <tr>
-                        <td className={cell}>{row.title}</td>
-                        <td className={cell}>{formatStart(row.startsAt)}</td>
-                        <td className={cell}>{STATE_LABELS[row.state]}</td>
-                        <td className={cell}>{row.confirmedSignups}</td>
-                        <td className={cell}>{row.waitlistSize}</td>
-                        <td className={cell}>{row.cancellations}</td>
-                        <td className={cell}>{formatPercent(row.attendanceRate)}</td>
-                        <td className={cell}>{formatRating(row.averageRating)}</td>
-                        <td className={cell}>
-                          <button
+                        <td>{row.title}</td>
+                        <td className="whitespace-nowrap">{formatStart(row.startsAt)}</td>
+                        <td>{STATE_LABELS[row.state]}</td>
+                        <td className="numeric">{row.confirmedSignups}</td>
+                        <td className="numeric">{row.waitlistSize}</td>
+                        <td className="numeric">{row.cancellations}</td>
+                        <td className="numeric">{formatPercent(row.attendanceRate)}</td>
+                        <td className="numeric">{formatRating(row.averageRating)}</td>
+                        <td>
+                          <Button
                             type="button"
                             aria-expanded={open}
                             aria-label={`${open ? 'Hide' : 'Show'} feedback for ${row.title}`}
                             onClick={() => toggle(row.activityId)}
-                            className="button secondary feedback-toggle"
+                            variant="outline"
+                            size="sm"
                           >
                             {open ? 'Hide' : 'Show'}
-                          </button>
+                          </Button>
                         </td>
                       </tr>
                       {everOpened && (
                         <tr hidden={!open}>
-                          <td colSpan={9} className={cell}>
+                          <td colSpan={9}>
                             <FeedbackPanel activityId={row.activityId} title={row.title} />
                           </td>
                         </tr>

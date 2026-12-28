@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { ChevronRight } from 'lucide-react'
+import { CategoryLabel, DateBlock } from '../../../components/DateBlock'
+import { buttonClass } from '../../../components/ui/button-class'
+import { EmptyState } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
 import { listEvents, type AuthoringEvent } from '../api/authoring'
 import { useRun } from '../lib/helpers'
 import { ErrorBox } from '../components/ErrorBox'
@@ -17,22 +22,24 @@ function EventList({ title, events, organizationNames }: {
 }) {
   if (events.length === 0) return null
   return (
-    <section aria-label={title} className="space-y-2">
-      <h2 className="text-lg font-semibold">{title} ({events.length})</h2>
-      <ul className="space-y-2">
+    <section aria-label={title}>
+      <h2 className="mb-3">{title} ({events.length})</h2>
+      <ul className="row-list">
         {events.map((event) => {
           const start = firstStart(event)
           return (
-            <li key={event.id}>
-              <Link to={`/authoring/events/${event.id}`}
-                className="block rounded-lg border border-gray-200 bg-white p-4 hover:border-blue-400">
-                <span className="font-medium text-blue-800">{event.title}</span>
-                <span className="mt-1 block text-sm text-gray-600">
-                  {organizationNames[event.organizationRef] ?? 'Organization'} · {event.category}
-                  {' · '}{event.activities.length} {event.activities.length === 1 ? 'activity' : 'activities'}
-                  {start && ` · starts ${fmt(start)}`}
+            <li key={event.id} className="event-row">
+              <DateBlock category={event.category} date={start} />
+              <Link to={`/authoring/events/${event.id}`} className="event-row-link event-row-body">
+                <span className="font-display text-[1.0625rem] font-semibold">{event.title}</span>
+                <span className="block">{organizationNames[event.organizationRef] ?? 'Organization'}</span>
+                <span className="meta mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  <CategoryLabel category={event.category}>{event.category}</CategoryLabel>
+                  <span>{event.activities.length} {event.activities.length === 1 ? 'activity' : 'activities'}</span>
+                  {start && <span>starts {fmt(start)}</span>}
                 </span>
               </Link>
+              <ChevronRight size={20} className="text-muted-foreground" aria-hidden="true" />
             </li>
           )
         })}
@@ -64,22 +71,18 @@ export function MyEventsPage() {
   const published = events?.filter((e) => e.state === 'Published') ?? []
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium uppercase tracking-wide text-gray-600">Organizer</p>
-          <h1 className="text-2xl font-semibold">My events</h1>
-          <p className="mt-2 text-gray-700">Finish your drafts and publish them, or update published events.</p>
-        </div>
-        <Link to="/authoring/events/new" className="rounded bg-blue-700 px-4 py-2 text-white">New event</Link>
-      </header>
+    <main className="page page-narrow space-y-8">
+      <PageHeader
+        title="My events"
+        lede="Finish your drafts and publish them, or update published events."
+        actions={<Link to="/authoring/events/new" className={buttonClass()}>New event</Link>}
+      />
       <ErrorBox error={error} />
       {events === null && !error && <p role="status">Loading…</p>}
       {events?.length === 0 && (
-        <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center">
-          <p className="text-gray-700">You have no events yet.</p>
-          <Link to="/authoring/events/new" className="mt-2 inline-block text-blue-700 underline">Create an event</Link>
-        </div>
+        <EmptyState title="You have no events yet.">
+          <Link to="/authoring/events/new" className="text-link">Create an event</Link>
+        </EmptyState>
       )}
       <EventList title="Drafts" events={drafts} organizationNames={organizationNames} />
       <EventList title="Published" events={published} organizationNames={organizationNames} />

@@ -3,6 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../../../lib/api/client'
 import { cancelActivity, cancelEvent, deleteDraft, getLifecycleEvent } from '../../api/lifecycle'
 import type { ActivityState, EventState, LifecycleEventView } from '../../api/types'
+import { Badge, type BadgeVariant } from '../../../../components/ui/badge'
+import { Button } from '../../../../components/ui/button'
+import { buttonClass } from '../../../../components/ui/button-class'
+import { Notice } from '../../../../components/ui/notice'
+import { PageHeader } from '../../../../components/ui/page-header'
 import { useConfirm, type ConfirmOptions } from '../../../../components/ui/use-confirm'
 
 const EVENT_STATE_LABELS: Record<EventState, string> = {
@@ -10,6 +15,13 @@ const EVENT_STATE_LABELS: Record<EventState, string> = {
   PUBLISHED: 'Published',
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled',
+}
+
+const EVENT_STATE_BADGES: Record<EventState, BadgeVariant> = {
+  DRAFT: 'warning',
+  PUBLISHED: 'success',
+  COMPLETED: 'default',
+  CANCELLED: 'destructive',
 }
 
 const ACTIVITY_STATE_LABELS: Record<ActivityState, string> = {
@@ -77,64 +89,66 @@ export function EventLifecyclePage() {
   }
 
   const readOnly = event?.state === 'COMPLETED' || event?.state === 'CANCELLED'
-  const button = ''
 
   return (
-    <main className="page lifecycle-page">
+    <main className="page">
       {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
+        <Notice tone="error">{error}</Notice>
       )}
       {event && (
         <>
-          <h1>{event.title}</h1>
-          <p className="lede">Event state: {EVENT_STATE_LABELS[event.state]}</p>
-          {(event.permissions.canCancel || event.permissions.canDelete) && (
-            <nav className="lifecycle-links" aria-label="Event management">
-              <Link to={`/authoring/events/${event.id}`}>Edit event</Link> · <Link to={`/events/${event.id}/report`}>Report</Link>
-            </nav>
-          )}
-          {readOnly && <p className="notice muted-notice">This event is read-only.</p>}
-          {!readOnly && event.permissions.canCancel && (
-            <button
-              type="button"
-              className={`${button} button danger`}
-              onClick={() => run({ title: 'Cancel event?', message: `Cancel ${event.title}? ${CASCADE}`, confirmLabel: 'Cancel event', cancelLabel: 'Keep event', destructive: true }, () => cancelEvent(event.id))}
-            >
-              Cancel event
-            </button>
-          )}
-          {!readOnly && event.permissions.canDelete && (
-            <button
-              type="button"
-              className={`${button} button danger`}
-              onClick={() => run({ title: 'Delete draft?', message: `Delete ${event.title}? This cannot be undone.`, confirmLabel: 'Delete draft', cancelLabel: 'Keep draft', destructive: true }, () => deleteDraft(event.id))}
-            >
-              Delete draft
-            </button>
-          )}
-          <h2>Activities</h2>
-          <ul className="lifecycle-activities">
+          <PageHeader
+            title={event.title}
+            above={<Badge variant={EVENT_STATE_BADGES[event.state]}>Event state: {EVENT_STATE_LABELS[event.state]}</Badge>}
+            actions={(event.permissions.canCancel || event.permissions.canDelete) && (
+              <nav className="flex flex-wrap gap-2" aria-label="Event management">
+                <Link className={buttonClass('outline')} to={`/authoring/events/${event.id}`}>Edit event</Link>
+                <Link className={buttonClass('outline')} to={`/events/${event.id}/report`}>Report</Link>
+              </nav>
+            )}
+          />
+          {readOnly && <Notice tone="info">This event is read-only.</Notice>}
+          <h2 className="mb-3">Activities</h2>
+          <ul className="row-list">
             {event.activities.map((activity) => (
-              <li key={activity.id} className="lifecycle-activity">
+              <li key={activity.id} className="panel flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="font-medium">{activity.title}</p>
-                  <p className="activity-date">{formatRange(activity.startsAt, activity.endsAt)}</p>
-                  <p className="activity-state">{ACTIVITY_STATE_LABELS[activity.state]}</p>
+                  <h3>{activity.title}</h3>
+                  <p className="meta mt-1 mb-2">{formatRange(activity.startsAt, activity.endsAt)}</p>
+                  <Badge variant={activity.state === 'CANCELLED' ? 'destructive' : 'success'}>{ACTIVITY_STATE_LABELS[activity.state]}</Badge>
                 </div>
                 {!readOnly && event.permissions.canCancel && activity.state === 'SCHEDULED' && (
-                  <button
+                  <Button
                     type="button"
-                    className={button}
+                    variant="outline-destructive"
                     onClick={() => run({ title: 'Cancel activity?', message: `Cancel ${activity.title}? ${CASCADE}`, confirmLabel: 'Cancel activity', cancelLabel: 'Keep activity', destructive: true }, () => cancelActivity(activity.id))}
                   >
                     Cancel activity
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
           </ul>
+          {!readOnly && event.permissions.canCancel && (
+            <Button
+              type="button"
+              variant="destructive"
+              className="mt-8"
+              onClick={() => run({ title: 'Cancel event?', message: `Cancel ${event.title}? ${CASCADE}`, confirmLabel: 'Cancel event', cancelLabel: 'Keep event', destructive: true }, () => cancelEvent(event.id))}
+            >
+              Cancel event
+            </Button>
+          )}
+          {!readOnly && event.permissions.canDelete && (
+            <Button
+              type="button"
+              variant="destructive"
+              className="mt-8"
+              onClick={() => run({ title: 'Delete draft?', message: `Delete ${event.title}? This cannot be undone.`, confirmLabel: 'Delete draft', cancelLabel: 'Keep draft', destructive: true }, () => deleteDraft(event.id))}
+            >
+              Delete draft
+            </Button>
+          )}
         </>
       )}
       {dialog}

@@ -36,17 +36,17 @@ export function ConfirmDialog({
   }, [onCancel])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onCancel}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4" onClick={onCancel}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-lg bg-card p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-        <div className="mt-2 text-sm text-gray-700">{children}</div>
-        <div className="mt-6 flex justify-end gap-2">
+        <h2 id={titleId}>{title}</h2>
+        <div className="mt-2 text-muted-foreground">{children}</div>
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
           <Button type="button" variant="outline" onClick={onCancel}>{cancelLabel}</Button>
           <Button type="button" ref={confirmRef} variant={destructive ? 'destructive' : 'default'} onClick={onConfirm}>
             {confirmLabel}

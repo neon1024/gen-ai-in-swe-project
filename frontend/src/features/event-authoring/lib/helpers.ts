@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import { AuthoringError } from '../api/authoring'
 
-export const field = 'mt-1 block w-full rounded border border-gray-300 p-2'
-export const btn = 'rounded border border-gray-400 px-3 py-1'
-
 export function messageOf(e: unknown): AuthoringError | string {
   return e instanceof AuthoringError ? e : 'Something went wrong. Please try again.'
 }
