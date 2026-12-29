@@ -71,9 +71,9 @@ export function MyActivitiesPage() {
         </TabsList>
       </Tabs>
       {error && <Notice tone="error">{error}</Notice>}
-      {signups === null && !error && <div className="row-list" aria-label="Loading activities"><Skeleton className="h-28 w-full" /><Skeleton className="h-28 w-full" /></div>}
+      {signups === null && !error && <div aria-label="Loading activities"><Skeleton className="h-28 w-full" /><Skeleton className="h-28 w-full" /></div>}
       {signups && visible.length === 0 && <EmptyState title={`No ${tab} activities yet.`}><p>When you find something worth showing up for, it will appear here.</p><Link className={buttonClass()} to="/events">Explore events</Link></EmptyState>}
-      <div className="row-list">
+      <div>
         {visible.map((signup) => (
           <article className="panel activity-card" key={signup.id}>
             <div className="meta">{date(signup.startsAt)}</div>

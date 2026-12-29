@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ChevronRight } from 'lucide-react'
 import { ApiError } from '../../../../lib/api/client'
 import { searchEvents } from '../../api/discovery'
 import type { EventCategory, EventSearchResult } from '../../api/types'
@@ -10,7 +9,7 @@ import { Input } from '../../../../components/ui/input'
 import { Notice } from '../../../../components/ui/notice'
 import { EmptyState } from '../../../../components/ui/empty-state'
 import { PageHeader } from '../../../../components/ui/page-header'
-import { CategoryLabel, DateBlock } from '../../../../components/DateBlock'
+import { EventRow } from '../../../../components/EventRow'
 
 const CATEGORIES = Object.keys(CATEGORY_LABELS) as EventCategory[]
 
@@ -98,12 +97,15 @@ export function EventSearchPage() {
 
   return (
     <main className="page">
-      <PageHeader title="Events" lede="Browse workshops, talks, and gatherings across campus." />
-      <form onSubmit={submit} className="panel search-form">
-        <label className="field-label search-keyword">
+      <PageHeader title="Events" lede="Browse workshops, talks, and gatherings across campus.">
+      <form onSubmit={submit} className="search-form">
+        <div className="search-bar">
+        <label className="field-label">
           Keyword
           <Input value={form.q} onChange={(e) => setForm({ ...form, q: e.target.value })} placeholder="Try “design”, “music”, or “career”" />
         </label>
+          <Button type="submit" className="min-h-[60px] rounded-l-none bg-brand-dark px-5 text-lg hover:bg-foreground sm:px-9">Search</Button>
+        </div>
         <label className="field-label">
           From
           <Input type="date" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} />
@@ -138,10 +140,8 @@ export function EventSearchPage() {
             ))}
           </select>
         </label>
-        <Button type="submit" className="search-submit">
-          Search
-        </Button>
       </form>
+      </PageHeader>
 
       {error && (
         <Notice tone="error">{error}</Notice>
@@ -156,29 +156,27 @@ export function EventSearchPage() {
       )}
 
       {!error && result && result.items.length > 0 && (
-        <h2 className="mb-3">{filtered ? 'Search results' : 'Upcoming events'}</h2>
+        <h2 className="mb-4">{filtered ? 'Search results' : 'Upcoming events'}</h2>
       )}
 
       {!error && result && result.items.length > 0 && (
-        <ul className="row-list">
+        <ul className="programme">
           {result.items.map((event) => (
-            <li key={event.id} className="event-row">
-              <DateBlock category={event.category} date={event.nextActivityStartsAt} />
-              <div className="event-row-body">
-                {/* shortcut: links to the lifecycle view until the participant event-details API (US-26) exists. */}
-                <h3><Link className="event-row-link" to={`/events/${event.id}/lifecycle`}>{event.title}</Link></h3>
-                <p>{event.organizationName}</p>
-                <p className="meta mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                  <CategoryLabel category={event.category}>{CATEGORY_LABELS[event.category]}</CategoryLabel>
-                  {event.nextActivityStartsAt === null ? (
-                    <span>{formatStart(null)}</span>
-                  ) : (
-                    <time dateTime={event.nextActivityStartsAt}>{formatStart(event.nextActivityStartsAt)}</time>
-                  )}
-                </p>
-              </div>
-              <ChevronRight size={20} className="text-muted-foreground" aria-hidden="true" />
-            </li>
+            <EventRow
+              key={event.id}
+              category={event.category}
+              categoryLabel={CATEGORY_LABELS[event.category]}
+              date={event.nextActivityStartsAt}
+              // shortcut: links to the lifecycle view until the participant event-details API (US-26) exists.
+              title={<h3 className="event-row-title"><Link className="event-row-link" to={`/events/${event.id}/lifecycle`}>{event.title}</Link></h3>}
+              organization={event.organizationName}
+            >
+              {event.nextActivityStartsAt === null ? (
+                <span>{formatStart(null)}</span>
+              ) : (
+                <time dateTime={event.nextActivityStartsAt}>{formatStart(event.nextActivityStartsAt)}</time>
+              )}
+            </EventRow>
           ))}
         </ul>
       )}

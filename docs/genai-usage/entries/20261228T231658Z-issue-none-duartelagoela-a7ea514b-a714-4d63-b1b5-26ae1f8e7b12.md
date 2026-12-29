@@ -1,4 +1,4 @@
-# UI refresh: the "campus board" style
+# UI refresh: the "printed programme" style
 
 The refresh covers every screen rather than one issue, so `issues` is empty.
 
@@ -11,7 +11,7 @@ The refresh covers every screen rather than one issue, so `issues` is empty.
   "ai_environment": "Claude Code (VS Code extension) with the UI/UX Pro Max and Superpowers skills",
   "model": "Claude Opus 5.6",
   "reasoning_effort": "Not confirmed for this task",
-  "prompt_intent": "Analyze the repository, choose a suitable UI style, implement it, test it in a browser and push it to a branch stacked on the directory-structure branch.",
+  "prompt_intent": "Analyze the repository, choose a suitable UI style, implement it, test it in a browser and push it to a branch stacked on the directory-structure branch. Then redesign it because the first version looked simple and AI-generated, using a color closer to UBB.",
   "issues": [],
   "requirements": [
     "NFR-003",
@@ -30,17 +30,17 @@ The refresh covers every screen rather than one issue, so `issues` is empty.
   "verification": [
     {
       "command": "npm test; npm run lint; npm run build (frontend)",
-      "result": "71 tests passed (65 existing, 6 new); lint exit 0 with the same two warnings as before; build passed",
+      "result": "74 tests passed (65 existing, 9 new); lint exit 0 with the same two warnings as before; build passed",
       "kind": "AI-assisted verification"
     },
     {
       "command": "Scripted headless Chrome against the full local stack (scripts/run-app.sh through rootless Podman)",
-      "result": "Sign-in, draft, activities, agenda, refused and successful publish, search, activity and event cancellation, join and withdraw request all worked at 375 px or 1280 px",
+      "result": "Sign-in, draft, activities, agenda, refused and successful publish, search, activity and event cancellation, join and withdraw request all worked at 375 px or 1280 px. Repeated after the redesign",
       "kind": "AI-assisted verification"
     },
     {
       "command": "Scripted measurement of rendered pages at 320, 375, 768, 1024 and 1280 px",
-      "result": "No text below 4.5:1 contrast, no sideways scroll, no button or field under 44 px at phone widths",
+      "result": "No text below 4.5:1 contrast, no sideways scroll, no button or field under 44 px at phone widths. Repeated after the redesign",
       "kind": "AI-assisted verification"
     },
     {
@@ -51,13 +51,15 @@ The refresh covers every screen rather than one issue, so `issues` is empty.
   ],
   "human_interventions": [
     "Requested the refresh, named the skills to use, delegated the choice of style and authorized the push.",
-    "Corrected the delivery: the work was first pushed to refactor/module-directory-structure and moved to its own stacked branch on request."
+    "Corrected the delivery: the work was first pushed to refactor/module-directory-structure and moved to its own stacked branch on request.",
+    "Rejected the first style: the forms and pages looked very simple and AI-generated. Asked for the UI/UX skill to be used for the redesign.",
+    "Rejected yellow as the primary color and asked for one closer to UBB."
   ],
   "human_review": {
     "status": "Pending student review",
     "reviewer": null,
     "confirmation": null
   },
-  "outcome": "All screens use one set of tokens and shared components (decision D-014). Fixed on the way: unreadable New event button, sideways scroll on phones, unstyled Cancel activity button. The Claude in Chrome extension was requested but not connected to the session, so a separate scripted Chrome was used. Backend code is unchanged and its tests were not rerun. The final review was a self-review; no independent reviewer was used."
+  "outcome": "All screens use one set of tokens and shared components (decision D-014). The first style was replaced after feedback. Fixed on the way: unreadable New event button, sideways scroll on phones, unstyled Cancel activity button. The Claude in Chrome extension was requested but not connected to the session, so a separate scripted Chrome was used. Backend code is unchanged and its tests were not rerun. The final review was a self-review; no independent reviewer was used."
 }
 ```

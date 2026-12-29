@@ -1,12 +1,5 @@
 import type { ReactNode } from 'react'
-
-const CATEGORIES = ['workshop', 'conference', 'training', 'social', 'competition']
-
-/** Accepts both API spellings ("Workshop" and "WORKSHOP"). */
-function categoryKey(category: string): string {
-  const key = category.toLowerCase()
-  return CATEGORIES.includes(key) ? key : 'other'
-}
+import { categoryKey } from '../lib/category'
 
 /** Day and month on the category color. Decorative: the row must also state the full date as text. */
 export function DateBlock({ category, date }: { category: string; date: string | null }) {

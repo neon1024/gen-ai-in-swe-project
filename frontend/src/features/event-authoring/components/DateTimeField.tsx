@@ -59,7 +59,7 @@ export function DateTimeField({
 
   return (
     <fieldset role="group" aria-label={label} className="min-w-0">
-      <legend className="text-sm font-semibold">{label}</legend>
+      <legend className="font-semibold">{label}</legend>
       <div className="mt-1.5 flex gap-2">
         <input
           type="date"
@@ -74,7 +74,7 @@ export function DateTimeField({
           required={required || Boolean(date)}
           value={time}
           onChange={(e) => update(date, e.target.value)}
-          className="control w-28"
+          className="control w-32"
         >
           <option value="">--:--</option>
           {times.map((t) => <option key={t} value={t}>{t}</option>)}

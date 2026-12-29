@@ -157,6 +157,7 @@ describe('US-17 publish', () => {
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('At least one activity is required')
     expect(alert).toHaveTextContent('Second problem')
+    expect(alert).toHaveFocus()
     expect(lastBody()).toEqual({ expectedVersion: 3 })
   })
 

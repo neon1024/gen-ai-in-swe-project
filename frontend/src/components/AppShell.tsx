@@ -14,13 +14,21 @@ const links = [
 export function AppShell() {
   const { user, logout } = useAuth()
   return (
-    <div className="app-shell">
+    <div>
       <a href="#content" className="skip-link">Skip to content</a>
       <header className="topbar">
-        <NavLink to="/events" className="brand">
-          <img src="/favicon.svg" alt="" />
-          <span>UBB / together</span>
-        </NavLink>
+        <NavLink to="/events" className="brand">UBB / together</NavLink>
+        {/* In the top bar on wide screens, a bottom bar on phones. */}
+        <nav className="app-nav self-stretch flex-col min-[721px]:flex" aria-label="Main navigation">
+          <div className="nav-list flex-1">
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                <link.icon size={20} aria-hidden="true" />
+                {link.label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
         {user && (
           <div className="account-menu">
             <span className="account-name">{user.displayName}</span>
@@ -28,17 +36,6 @@ export function AppShell() {
           </div>
         )}
       </header>
-      {/* A sidebar on wide screens, a bottom bar on phones. */}
-      <div className="sidebar">
-        <nav className="nav-list" aria-label="Main navigation">
-          {links.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-              <link.icon size={20} aria-hidden="true" />
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
       <div id="content" tabIndex={-1}><Outlet /></div>
     </div>
   )

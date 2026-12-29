@@ -182,7 +182,7 @@ export function OrganizationMembershipPage({
       )}
       {loading && <p role="status" className="meta mb-4">Loading organizations…</p>}
 
-      <Tabs value={tab} onValueChange={(value) => setSelectedTab(value as OrganizationTab)} className="mb-4">
+      <Tabs value={tab} onValueChange={(value) => setSelectedTab(value as OrganizationTab)} className="mb-2">
         <TabsList aria-label="Organization lists">
           <TabsTrigger value="mine">My organizations ({mine.length})</TabsTrigger>
           <TabsTrigger value="discover">Discover ({others.length})</TabsTrigger>
@@ -195,7 +195,7 @@ export function OrganizationMembershipPage({
             ? 'You are not a member of any organization yet. Open Discover to find one.'
             : 'You are already a member of every organization.'} />
       )}
-      <ul className="row-list">
+      <ul>
         {shown.map((organization) => {
           const admin = adminData[organization.id]
           return (
@@ -244,7 +244,7 @@ export function OrganizationMembershipPage({
               </div>
 
               {admin && (
-                <div className="mt-5 grid gap-6 border-t border-border pt-5 md:grid-cols-2">
+                <div className="mt-7 grid gap-x-12 gap-y-8 bg-muted p-5 sm:p-6 md:grid-cols-2">
                   <section aria-label={`${organization.name} pending requests`}>
                     <h3>Pending join requests</h3>
                     {admin.requests.length === 0 ? (

@@ -1,15 +1,21 @@
 import { type ReactNode } from 'react'
+import { categoryKey } from '../../lib/category'
 
-/** Page title with an optional line above it, a description, and actions on the right. */
-export function PageHeader({ title, above, lede, actions }: { title: ReactNode; above?: ReactNode; lede?: ReactNode; actions?: ReactNode }) {
+/** Full-width masthead: title, optional line above it, description, actions and extra content. */
+export function PageHeader({ title, above, lede, actions, category, children }: {
+  title: ReactNode; above?: ReactNode; lede?: ReactNode; actions?: ReactNode; category?: string; children?: ReactNode
+}) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        {above && <div className="mb-3">{above}</div>}
-        <h1>{title}</h1>
-        {lede && <p className="lede">{lede}</p>}
+    <header className="masthead" data-category={category && categoryKey(category)}>
+      <div className="masthead-row">
+        <div className="min-w-0">
+          {above && <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">{above}</div>}
+          <h1>{title}</h1>
+          {lede && <p className="masthead-lede">{lede}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap gap-2 text-foreground">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {children}
     </header>
   )
 }

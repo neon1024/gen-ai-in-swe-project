@@ -73,15 +73,14 @@ export function EventReportPage() {
 
   return (
     <main className="page">
-      {error && (
-        <Notice tone="error">{error}</Notice>
-      )}
+      {!report && error && <Notice tone="error">{error}</Notice>}
       {report && (
         <>
           <PageHeader
             title={`Report: ${report.eventTitle}`}
             actions={<Button type="button" variant="outline" onClick={download}>Download CSV</Button>}
           />
+          {error && <Notice tone="error">{error}</Notice>}
           <div className="report-table-wrap">
             <table className="report-table">
               <thead>

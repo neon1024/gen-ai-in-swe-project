@@ -7,6 +7,7 @@ import { login, register } from '../api/authentication'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
 import { AuthLayout } from '../components/AuthLayout'
+import { Notice } from '../../../components/ui/notice'
 import { useAuth } from '../context/AuthContext'
 
 export default function AuthPage() {
@@ -15,6 +16,7 @@ export default function AuthPage() {
   const { isAuthenticated, setUser } = useAuth()
   const [values, setValues] = useState({ email: '', password: '', username: '', displayName: '' })
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (isAuthenticated) navigate('/events', { replace: true })
@@ -25,6 +27,7 @@ export default function AuthPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setLoading(true)
+    setError(null)
     try {
       if (isRegister) {
         await register(values)
@@ -39,7 +42,7 @@ export default function AuthPage() {
         navigate('/')
       }
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'Unable to complete the request')
+      setError((error instanceof ApiError && error.message) || 'Unable to complete the request')
     } finally {
       setLoading(false)
     }
@@ -48,6 +51,7 @@ export default function AuthPage() {
   return (
     <AuthLayout title={isRegister ? 'Create your campus account' : 'Welcome back'}>
       <form onSubmit={handleSubmit} className="form-stack">
+        {error && <Notice tone="error" className="my-0">{error}</Notice>}
         {isRegister && (
           <>
             <label className="field-label">
@@ -72,7 +76,7 @@ export default function AuthPage() {
       </form>
       <p className="text-muted-foreground">
         {isRegister ? 'Already have an account?' : 'New to UBB Events?'}{' '}
-        <Link className="text-link" to={isRegister ? '/login' : '/signup'}>{isRegister ? 'Sign in' : 'Create one'}</Link>
+        <Link className="text-link" onClick={() => setError(null)} to={isRegister ? '/login' : '/signup'}>{isRegister ? 'Sign in' : 'Create one'}</Link>
       </p>
     </AuthLayout>
   )

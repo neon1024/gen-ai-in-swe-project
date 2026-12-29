@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight } from 'lucide-react'
-import { CategoryLabel, DateBlock } from '../../../components/DateBlock'
+import { EventRow } from '../../../components/EventRow'
 import { buttonClass } from '../../../components/ui/button-class'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { PageHeader } from '../../../components/ui/page-header'
@@ -22,25 +21,23 @@ function EventList({ title, events, organizationNames }: {
 }) {
   if (events.length === 0) return null
   return (
-    <section aria-label={title}>
-      <h2 className="mb-3">{title} ({events.length})</h2>
-      <ul className="row-list">
+    <section aria-label={title} className="mb-12">
+      <h2 className="mb-4">{title} ({events.length})</h2>
+      <ul className="programme">
         {events.map((event) => {
           const start = firstStart(event)
           return (
-            <li key={event.id} className="event-row">
-              <DateBlock category={event.category} date={start} />
-              <Link to={`/authoring/events/${event.id}`} className="event-row-link event-row-body">
-                <span className="font-display text-[1.0625rem] font-semibold">{event.title}</span>
-                <span className="block">{organizationNames[event.organizationRef] ?? 'Organization'}</span>
-                <span className="meta mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                  <CategoryLabel category={event.category}>{event.category}</CategoryLabel>
-                  <span>{event.activities.length} {event.activities.length === 1 ? 'activity' : 'activities'}</span>
-                  {start && <span>starts {fmt(start)}</span>}
-                </span>
-              </Link>
-              <ChevronRight size={20} className="text-muted-foreground" aria-hidden="true" />
-            </li>
+            <EventRow
+              key={event.id}
+              category={event.category}
+              categoryLabel={event.category}
+              date={start}
+              title={<Link to={`/authoring/events/${event.id}`} className="event-row-link">{event.title}</Link>}
+              organization={organizationNames[event.organizationRef] ?? 'Organization'}
+            >
+              <span>{event.activities.length} {event.activities.length === 1 ? 'activity' : 'activities'}</span>
+              {start && <span>{fmt(start)}</span>}
+            </EventRow>
           )
         })}
       </ul>
@@ -71,11 +68,11 @@ export function MyEventsPage() {
   const published = events?.filter((e) => e.state === 'Published') ?? []
 
   return (
-    <main className="page page-narrow space-y-8">
+    <main className="page">
       <PageHeader
         title="My events"
         lede="Finish your drafts and publish them, or update published events."
-        actions={<Link to="/authoring/events/new" className={buttonClass()}>New event</Link>}
+        actions={<Link to="/authoring/events/new" className={buttonClass('outline')}>New event</Link>}
       />
       <ErrorBox error={error} />
       {events === null && !error && <p role="status">Loading…</p>}

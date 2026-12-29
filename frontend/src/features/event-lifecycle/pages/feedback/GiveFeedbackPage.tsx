@@ -69,7 +69,7 @@ export function GiveFeedbackPage() {
   }
 
   return (
-    <main className="page page-narrow">
+    <main className="page">
       <PageHeader title="Give feedback" lede="Help the next person choose well." />
       {error && (
         <Notice tone="error">{error}</Notice>
@@ -81,9 +81,9 @@ export function GiveFeedbackPage() {
         </Notice>
       )}
       {!done && eligibility?.eligible && (
-        <form onSubmit={submit} className="panel form-stack">
+        <form onSubmit={submit} className="form-stack max-w-2xl">
           <fieldset>
-            <legend className="text-sm font-semibold">Rating</legend>
+            <legend className="font-semibold">Rating</legend>
             <div className="rating-options">
               {[1, 2, 3, 4, 5].map((value) => (
                 <label key={value} className="rating-option">
@@ -100,7 +100,7 @@ export function GiveFeedbackPage() {
             </div>
           </fieldset>
           <div>
-            <label htmlFor="feedback-comment" className="mb-1.5 block text-sm font-semibold">
+            <label htmlFor="feedback-comment" className="mb-1.5 block font-semibold">
               Comment (optional)
             </label>
             <textarea

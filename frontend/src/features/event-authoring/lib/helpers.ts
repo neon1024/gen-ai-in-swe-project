@@ -7,15 +7,19 @@ export function messageOf(e: unknown): AuthoringError | string {
 
 export function useRun() {
   const [error, setError] = useState<AuthoringError | string | null>(null)
+  const [busy, setBusy] = useState(false)
   async function run(action: () => Promise<void>) {
+    setBusy(true)
     try {
       await action()
       setError(null)
     } catch (e) {
       setError(messageOf(e))
+    } finally {
+      setBusy(false)
     }
   }
-  return { error, run }
+  return { error, busy, run }
 }
 
 /** ISO instant -> value for <input type="datetime-local"> in the browser's zone. */
