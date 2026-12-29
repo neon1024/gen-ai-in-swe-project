@@ -2,6 +2,7 @@ package com.ubb.genai.eventlifecycle.lifecycle.application;
 
 import com.ubb.genai.eventlifecycle.shared.domain.LifecycleEvent;
 import com.ubb.genai.eventlifecycle.shared.persistence.LifecycleEventRepository;
+import com.ubb.genai.eventlifecycle.shared.ports.AuthoringStatePort;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.stereotype.Service;
@@ -12,10 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class EventCompletionService {
 
     private final LifecycleEventRepository events;
+    private final AuthoringStatePort authoring;
     private final Clock clock;
 
-    public EventCompletionService(LifecycleEventRepository events, Clock clock) {
+    public EventCompletionService(LifecycleEventRepository events, AuthoringStatePort authoring, Clock clock) {
         this.events = events;
+        this.authoring = authoring;
         this.clock = clock;
     }
 
@@ -33,6 +36,7 @@ public class EventCompletionService {
         for (LifecycleEvent event : events.findPublishedWithActivities()) {
             if (event.lastScheduledActivityEnd().filter(end -> !end.isAfter(now)).isPresent()) {
                 event.complete(now);
+                authoring.stateChanged(event);
                 completed++;
             }
         }

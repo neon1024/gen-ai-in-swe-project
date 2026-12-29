@@ -9,6 +9,7 @@ import com.ubb.genai.eventlifecycle.shared.domain.LifecycleActivity;
 import com.ubb.genai.eventlifecycle.shared.domain.LifecycleEvent;
 import com.ubb.genai.eventlifecycle.shared.persistence.LifecycleActivityRepository;
 import com.ubb.genai.eventlifecycle.shared.persistence.LifecycleEventRepository;
+import com.ubb.genai.eventlifecycle.shared.ports.AuthoringStatePort;
 import com.ubb.genai.eventlifecycle.shared.ports.NotificationPort;
 import com.ubb.genai.eventlifecycle.shared.ports.SignupPort;
 import java.time.Clock;
@@ -33,6 +34,7 @@ public class EventCancellationService {
     private final LifecycleActivityRepository activities;
     private final SignupPort signups;
     private final NotificationPort notifications;
+    private final AuthoringStatePort authoring;
     private final Clock clock;
     private final EntityManager entityManager;
 
@@ -42,6 +44,7 @@ public class EventCancellationService {
             LifecycleActivityRepository activities,
             SignupPort signups,
             NotificationPort notifications,
+            AuthoringStatePort authoring,
             Clock clock,
             EntityManager entityManager) {
         this.access = access;
@@ -49,6 +52,7 @@ public class EventCancellationService {
         this.activities = activities;
         this.signups = signups;
         this.notifications = notifications;
+        this.authoring = authoring;
         this.clock = clock;
         this.entityManager = entityManager;
     }
@@ -78,6 +82,7 @@ public class EventCancellationService {
             event.cancel(now);
         }
         events.save(event);
+        authoring.stateChanged(event);
 
         notifications.activityCancelled(activityId, recipients);
         if (eventCancelled) {
@@ -107,6 +112,7 @@ public class EventCancellationService {
         scheduled.forEach(id -> recipients.addAll(signups.cancelAllSignups(id)));
         event.cancel(now);
         events.save(event);
+        authoring.stateChanged(event);
 
         notifications.eventCancelled(eventId, recipients);
         return toView(event, userId);
