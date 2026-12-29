@@ -1,8 +1,8 @@
 package com.ubb.genai.auth.integration;
 
 import com.ubb.genai.auth.domain.UserStatus;
-import com.ubb.genai.auth.repository.UserRepository;
-import com.ubb.genai.eventlifecycle.shared.port.CurrentUserProvider;
+import com.ubb.genai.auth.persistence.UserRepository;
+import com.ubb.genai.eventlifecycle.shared.ports.CurrentUserProvider;
 import com.ubb.genai.events.authoring.ports.AuthoringIdentityPort;
 import org.springframework.stereotype.Component;
 

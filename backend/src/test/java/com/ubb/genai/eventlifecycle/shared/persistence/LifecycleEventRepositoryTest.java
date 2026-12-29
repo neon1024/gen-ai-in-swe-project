@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ubb.genai.eventlifecycle.EventLifecycleFixtures;
-import com.ubb.genai.eventlifecycle.shared.model.ActivityVisibility;
-import com.ubb.genai.eventlifecycle.shared.model.EventState;
-import com.ubb.genai.eventlifecycle.shared.model.LifecycleAgendaItem;
-import com.ubb.genai.eventlifecycle.shared.model.LifecycleEvent;
+import com.ubb.genai.eventlifecycle.shared.domain.ActivityVisibility;
+import com.ubb.genai.eventlifecycle.shared.domain.EventState;
+import com.ubb.genai.eventlifecycle.shared.domain.LifecycleAgendaItem;
+import com.ubb.genai.eventlifecycle.shared.domain.LifecycleEvent;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;

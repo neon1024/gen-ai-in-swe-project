@@ -1,4 +1,4 @@
-import { apiFetch, request } from './client'
+import { apiFetch, request } from '../../../lib/api/client'
 import type { EventReport } from './types'
 
 export function getReport(eventId: string): Promise<EventReport> {

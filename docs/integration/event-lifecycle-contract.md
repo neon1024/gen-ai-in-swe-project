@@ -15,7 +15,7 @@ This document lists everything the event-lifecycle share (`com.ubb.genai.eventli
 
 ## Provisional model
 
-Package `com.ubb.genai.eventlifecycle.shared.model`. Every class is marked provisional in its Javadoc and is replaced at reconciliation by the event-authoring model.
+Package `com.ubb.genai.eventlifecycle.shared.domain`. Every class is marked provisional in its Javadoc and is replaced at reconciliation by the event-authoring model.
 
 | Class | Table | Notes |
 |---|---|---|
@@ -30,7 +30,7 @@ Package `com.ubb.genai.eventlifecycle.shared.model`. Every class is marked provi
 
 Repositories (`shared.persistence`): `LifecycleEventRepository`, `LifecycleActivityRepository` (both `JpaRepository<_, UUID>`).
 
-`shared.EventLifecycleConfiguration` provides a `Clock` bean (`Clock.systemUTC()`, `@ConditionalOnMissingBean`). All time-dependent logic uses the injected `Clock`.
+`shared.config.EventLifecycleConfiguration` provides a `Clock` bean (`Clock.systemUTC()`, `@ConditionalOnMissingBean`). All time-dependent logic uses the injected `Clock`.
 
 ## Tables and migrations
 
@@ -61,7 +61,7 @@ Migrations live in `backend/src/main/resources/db/migration/eventlifecycle/` and
 
 ## Interface implementations
 
-Ports live in `shared.port`. Unimplemented ports retain their `@Component` stubs in `shared.port.stub`. A real implementation replaces its stub; stubs are plain `@Component` beans (not conditional), so both implementations cannot remain registered for the same port.
+Ports live in `shared.ports`. Unimplemented ports retain their `@Component` stubs in `shared.ports.stub`. A real implementation replaces its stub; stubs are plain `@Component` beans (not conditional), so both implementations cannot remain registered for the same port.
 
 `OrganizationDirectory.organizationIdsWithNameContaining(keyword)` must match case-insensitively as a literal substring of the organization name; the keyword is already trimmed and non-blank, and `%` and `_` are ordinary characters.
 
@@ -95,11 +95,11 @@ The membership endpoints, PostgreSQL schema, business rules and demo identity bo
 | Private activities (BR-18) | Visible when PUBLIC, or when the user is a member of the event's organization or is invited. |
 | All-private events (BR-18) | An event whose activities are all private is hidden from everyone else: search, the lifecycle view, the cancel endpoints and the feedback endpoints answer 404 (`EVENT_NOT_FOUND`, or `ACTIVITY_NOT_FOUND` for feedback). Team members always see the event. An event with no activities counts as visible unless it is a draft. |
 
-`shared.access.EventAccessPolicy` implements these rules: `hasOwnerRights`, `isTeamMember`, `canSeeEvent`, `canSeeEventDetails`, `canSeeActivity`, `requireUser` (401 `UNAUTHENTICATED`), `requireVisibleEvent` (404 `EVENT_NOT_FOUND`, applies `canSeeEventDetails`), `requireOwnerRights` (403 `OWNER_RIGHTS_REQUIRED`), `requireTeamMember` (403 `TEAM_MEMBER_REQUIRED`).
+`shared.application.EventAccessPolicy` implements these rules: `hasOwnerRights`, `isTeamMember`, `canSeeEvent`, `canSeeEventDetails`, `canSeeActivity`, `requireUser` (401 `UNAUTHENTICATED`), `requireVisibleEvent` (404 `EVENT_NOT_FOUND`, applies `canSeeEventDetails`), `requireOwnerRights` (403 `OWNER_RIGHTS_REQUIRED`), `requireTeamMember` (403 `TEAM_MEMBER_REQUIRED`).
 
 ## Error format
 
-Errors are RFC 9457 `ProblemDetail` bodies with an extra `code` property (UPPER_SNAKE), produced by `shared.web.EventLifecycleExceptionHandler` (scoped to `com.ubb.genai.eventlifecycle`).
+Errors are RFC 9457 `ProblemDetail` bodies with an extra `code` property (UPPER_SNAKE), produced by `shared.api.EventLifecycleExceptionHandler` (scoped to `com.ubb.genai.eventlifecycle`).
 
 | Status | Cause | `code` |
 |---|---|---|
@@ -307,13 +307,13 @@ Opening talk,2027-04-01T10:00:00Z,SCHEDULED,4,2,3,75.0,4.33,3
 
 | Interface | Method | Semantics |
 |---|---|---|
-| `lifecycle.EventReadOnlyGuard` (Spring bean) | `void requireEditable(UUID eventId)` | 404 `EVENT_NOT_FOUND` when the event is missing; 409 `EVENT_READ_ONLY` when it is COMPLETED or CANCELLED (BR-06). |
+| `lifecycle.application.EventReadOnlyGuard` (Spring bean) | `void requireEditable(UUID eventId)` | 404 `EVENT_NOT_FOUND` when the event is missing; 409 `EVENT_READ_ONLY` when it is COMPLETED or CANCELLED (BR-06). |
 
 The event-authoring share should call `requireEditable` before every edit of an event, its activities or its agenda. Attendance and feedback deliberately skip the guard (BR-06 exception).
 
 ## Frontend
 
-Folder `frontend/` (React, TypeScript, Vite, React Router 7, Tailwind CSS; tests with Vitest and React Testing Library). Share code is in `frontend/src/features/event-lifecycle/`: `api/` (`client.ts`, `types.ts` mirroring the backend records, `discovery.ts`, `lifecycle.ts`, `feedback.ts`, `reports.ts`), `search/`, `lifecycle/`, `feedback/`, `reports/`, `categories.ts`, `routes.tsx`. `App.tsx` mounts `eventLifecycleRoutes`.
+Folder `frontend/` (React, TypeScript, Vite, React Router 7, Tailwind CSS; tests with Vitest and React Testing Library). Share code is in `frontend/src/features/event-lifecycle/`: `api/` (`types.ts` mirroring the backend records, `discovery.ts`, `lifecycle.ts`, `feedback.ts`, `reports.ts`), `pages/` (one folder per area: `search/`, `lifecycle/`, `feedback/`, `reports/`, `participant/`, `attendance/`), `components/`, `lib/categories.ts`, `routes.tsx`. The HTTP client shared by every feature is `frontend/src/lib/api/client.ts`. `App.tsx` mounts `eventLifecycleRoutes`.
 
 | Route | Page |
 |---|---|

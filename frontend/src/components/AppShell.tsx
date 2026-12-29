@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router'
 import { CalendarDays, Compass, PlusCircle, Sparkles, Users } from 'lucide-react'
 import { Separator } from './ui/separator'
 import { Button } from './ui/button'
-import { useAuth } from '../features/authentication/context'
+import { useAuth } from '../features/authentication/context/AuthContext'
 
 const links = [
   { to: '/events', label: 'Discover', icon: Compass },

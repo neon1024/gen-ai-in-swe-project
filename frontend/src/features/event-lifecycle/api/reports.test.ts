@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError } from './client'
+import { ApiError } from '../../../lib/api/client'
 import { downloadReportCsv } from './reports'
 
 const EVENT_ID = '0d5c4a52-6a0e-4a38-9f3e-2f0f1c8a7b11'

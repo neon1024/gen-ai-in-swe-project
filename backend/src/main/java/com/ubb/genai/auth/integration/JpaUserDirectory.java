@@ -1,8 +1,8 @@
 package com.ubb.genai.auth.integration;
 
 import com.ubb.genai.auth.domain.User;
-import com.ubb.genai.auth.repository.UserRepository;
-import com.ubb.genai.organizations.application.UserDirectory;
+import com.ubb.genai.auth.persistence.UserRepository;
+import com.ubb.genai.organizations.ports.UserDirectory;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;

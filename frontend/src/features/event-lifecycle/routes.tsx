@@ -1,14 +1,14 @@
 import type { RouteObject } from 'react-router'
-import { GiveFeedbackPage } from './feedback/GiveFeedbackPage'
-import { EventLifecyclePage } from './lifecycle/EventLifecyclePage'
-import { EventReportPage } from './reports/EventReportPage'
-import { EventSearchPage } from './search/EventSearchPage'
+import { GiveFeedbackPage } from './pages/feedback/GiveFeedbackPage'
+import { EventLifecyclePage } from './pages/lifecycle/EventLifecyclePage'
+import { EventReportPage } from './pages/reports/EventReportPage'
+import { EventSearchPage } from './pages/search/EventSearchPage'
 import { AppShell } from '../../components/AppShell'
-import { AttendancePage } from './attendance/AttendancePage'
-import { EventDetailsPage } from './participant/EventDetailsPage'
-import { MyActivitiesPage } from './participant/MyActivitiesPage'
-import { NotificationsPage } from './participant/NotificationsPage'
-import { QrPassPage } from './participant/QrPassPage'
+import { AttendancePage } from './pages/attendance/AttendancePage'
+import { EventDetailsPage } from './pages/participant/EventDetailsPage'
+import { MyActivitiesPage } from './pages/participant/MyActivitiesPage'
+import { NotificationsPage } from './pages/participant/NotificationsPage'
+import { QrPassPage } from './pages/participant/QrPassPage'
 
 export const eventLifecycleRoutes: RouteObject[] = [
   {

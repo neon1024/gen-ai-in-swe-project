@@ -1,4 +1,4 @@
-import { apiFetch } from './client'
+import { apiFetch } from '../../../lib/api/client'
 import type { LifecycleEventView } from './types'
 
 export function getLifecycleEvent(id: string): Promise<LifecycleEventView> {

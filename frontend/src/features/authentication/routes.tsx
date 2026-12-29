@@ -1,6 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router'
 import AuthPage from './pages/AuthPage.tsx'
-import { PublicOnly } from './guards'
+import { PublicOnly } from './components/guards'
 import VerifyAccountPage from "./pages/VerifyAccountPage.tsx";
 import CheckEmailPage from "./pages/CheckEmailPage.tsx";
 
