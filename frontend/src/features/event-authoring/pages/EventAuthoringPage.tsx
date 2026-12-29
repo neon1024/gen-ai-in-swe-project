@@ -1,20 +1,34 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import * as api from '../api/authoring'
-import { CATEGORIES, type Activity, type AuthoringEvent, type Category } from '../api/authoring'
-import { addMinutes, btn, field, fromLocalInput, nextQuarterHour, toLocalInput, useRun } from '../lib/helpers'
+import { type Activity, type AuthoringEvent, type Category } from '../api/authoring'
+import { addMinutes, fromLocalInput, nextQuarterHour, toLocalInput, useRun } from '../lib/helpers'
+import { CategoryPicker } from '../components/CategoryPicker'
 import { DateTimeField } from '../components/DateTimeField'
+import { Badge, type BadgeVariant } from '../../../components/ui/badge'
+import { Button } from '../../../components/ui/button'
+import { buttonClass } from '../../../components/ui/button-class'
+import { FormSection } from '../../../components/ui/form-section'
+import { SlotTime } from '../../../components/SlotTime'
+import { Notice } from '../../../components/ui/notice'
+import { PageHeader } from '../../../components/ui/page-header'
 import { useConfirm } from '../../../components/ui/use-confirm'
 import { ErrorBox } from '../components/ErrorBox'
 
-const fmt = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+/** Agenda items show only the time, unless they fall on another day than the activity's start. */
+function agendaTime(iso: string, activityStart: string): string {
+  const at = new Date(iso)
+  return at.toDateString() === new Date(activityStart).toDateString()
+    ? at.toLocaleTimeString(undefined, { timeStyle: 'short' })
+    : at.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+}
 
-const section = 'space-y-3 rounded-lg border border-gray-200 bg-white p-4'
-const sectionTitle = 'text-base font-semibold'
-const hint = 'text-sm text-gray-600'
+const STATE_BADGES: Record<AuthoringEvent['state'], BadgeVariant> = {
+  Draft: 'warning', Published: 'success', Completed: 'default', Cancelled: 'destructive',
+}
 
-function ActivityForm({ initial, onSubmit, onCancel }: {
-  initial?: Activity; onSubmit: (b: api.ActivityInput) => void; onCancel: () => void
+function ActivityForm({ initial, busy, onSubmit, onCancel }: {
+  initial?: Activity; busy: boolean; onSubmit: (b: api.ActivityInput) => void; onCancel: () => void
 }) {
   const [start, setStart] = useState(toLocalInput(initial?.start ?? null))
   const [end, setEnd] = useState(toLocalInput(initial?.end ?? null))
@@ -48,46 +62,40 @@ function ActivityForm({ initial, onSubmit, onCancel }: {
   }
 
   return (
-    <form onSubmit={submit} className="my-3 space-y-4 rounded-lg border border-blue-200 bg-blue-50/40 p-4" aria-label="Activity form">
-      <h3 className="text-lg font-semibold">{initial ? `Edit ${initial.title}` : 'New activity'}</h3>
-      <section className={section}>
-        <h4 className={sectionTitle}>About</h4>
-        <label className="block">Activity title<input name="title" required defaultValue={initial?.title} className={field} /></label>
-        <label className="block">Activity description<textarea name="description" required rows={3} defaultValue={initial?.description} className={field} /></label>
-      </section>
-      <section className={section}>
-        <h4 className={sectionTitle}>When</h4>
-        <div className="grid gap-3 sm:grid-cols-2">
+    <form onSubmit={submit} className="wide my-6 border-t-8 border-brand bg-muted px-5 pt-5 pb-6 sm:px-7" aria-label="Activity form">
+      <h3 className="mb-5">{initial ? `Edit ${initial.title}` : 'New activity'}</h3>
+      <FormSection level="h4" title="About">
+        <label className="field-label">Activity title<input name="title" required defaultValue={initial?.title} className="control" /></label>
+        <label className="field-label">Activity description<textarea name="description" required rows={3} defaultValue={initial?.description} className="control" /></label>
+      </FormSection>
+      <FormSection level="h4" title="When">
+        <div className="grid gap-x-3 gap-y-5 sm:grid-cols-2">
           <DateTimeField label="Start" name="start" required value={start} onChange={changeStart} />
           <DateTimeField label="End" name="end" required value={end} onChange={setEnd} />
         </div>
-      </section>
-      <section className={section}>
-        <h4 className={sectionTitle}>Where</h4>
-        <p className={hint}>Give a location, an online link, or both.</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block">Location<input name="location" placeholder="Room, building" defaultValue={initial?.location ?? ''} className={field} /></label>
-          <label className="block">Online link<input name="onlineLink" type="url" placeholder="https://" defaultValue={initial?.onlineLink ?? ''} className={field} /></label>
+      </FormSection>
+      <FormSection level="h4" title="Where" hint="Give a location, an online link, or both.">
+        <div className="grid gap-x-3 gap-y-5 sm:grid-cols-2">
+          <label className="field-label">Location<input name="location" placeholder="Room, building" defaultValue={initial?.location ?? ''} className="control" /></label>
+          <label className="field-label">Online link<input name="onlineLink" type="url" placeholder="https://" defaultValue={initial?.onlineLink ?? ''} className="control" /></label>
         </div>
-      </section>
-      <section className={section}>
-        <h4 className={sectionTitle}>Registration</h4>
-        <p className={hint}>Registration must close by the time the activity starts.</p>
-        <label className="block sm:w-40">Capacity<input name="capacity" type="number" min={1} required defaultValue={initial?.capacity} className={field} /></label>
-        <div className="grid gap-3 sm:grid-cols-2">
+      </FormSection>
+      <FormSection level="h4" title="Registration" hint="Registration must close by the time the activity starts.">
+        <label className="field-label sm:w-40">Capacity<input name="capacity" type="number" min={1} required defaultValue={initial?.capacity} className="control" /></label>
+        <div className="grid gap-x-3 gap-y-5 sm:grid-cols-2">
           <DateTimeField label="Registration opens" name="registrationOpen" value={registrationOpen} onChange={setRegistrationOpen} />
           <DateTimeField label="Registration closes" name="registrationClose" value={registrationClose} onChange={setRegistrationClose} />
         </div>
-      </section>
+      </FormSection>
       <div className="flex justify-end gap-2">
-        <button type="button" className={btn} onClick={onCancel}>Discard</button>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">Save activity</button>
+        <Button type="button" variant="outline" onClick={onCancel}>Discard</Button>
+        <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save activity'}</Button>
       </div>
     </form>
   )
 }
 
-function AgendaForm({ activity, onSubmit }: { activity: Activity; onSubmit: (b: api.AgendaInput) => void }) {
+function AgendaForm({ activity, busy, onSubmit }: { activity: Activity; busy: boolean; onSubmit: (b: api.AgendaInput) => void }) {
   const [round, setRound] = useState(0)
   const [withSpeaker, setWithSpeaker] = useState(false)
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -102,22 +110,22 @@ function AgendaForm({ activity, onSubmit }: { activity: Activity; onSubmit: (b: 
     setWithSpeaker(false)
   }
   return (
-    <form onSubmit={submit} className="mt-3 space-y-2 rounded bg-gray-50 p-3" aria-label="Agenda form">
-      <div className="grid items-end gap-2 sm:grid-cols-[auto_1fr_auto]">
+    <form onSubmit={submit} className="agenda mt-2 space-y-3 pl-4" aria-label="Agenda form">
+      <div className="grid items-end gap-3 md:grid-cols-[300px_1fr_auto]">
         {/* The date starts on the activity's day; agenda items must fall within the activity. */}
         <DateTimeField key={round} label="Agenda time" name="time" required defaultDate={toLocalInput(activity.start).slice(0, 10)} />
-        <label className="block">Agenda title<input name="title" required className={field} /></label>
-        <button type="submit" className={`${btn} h-10`}>Add agenda item</button>
+        <label className="field-label">Agenda title<input name="title" required className="control" /></label>
+        <Button type="submit" variant="outline" disabled={busy}>Add agenda item</Button>
       </div>
       {withSpeaker ? (
         <div className="flex items-end gap-2">
-          <label className="block flex-1 sm:max-w-sm">Speaker <span className="text-gray-500">(optional)</span>
-            <input name="speaker" autoFocus className={field} />
+          <label className="field-label flex-1 sm:max-w-sm"><span>Speaker <span className="font-normal text-muted-foreground">(optional)</span></span>
+            <input name="speaker" autoFocus className="control" />
           </label>
-          <button type="button" className="h-10 text-sm text-gray-700 underline" onClick={() => setWithSpeaker(false)}>Remove speaker</button>
+          <Button type="button" variant="ghost" onClick={() => setWithSpeaker(false)}>Remove speaker</Button>
         </div>
       ) : (
-        <button type="button" className="text-sm text-blue-700 underline" onClick={() => setWithSpeaker(true)}>+ Add speaker (optional)</button>
+        <button type="button" className="text-link min-h-11 text-sm sm:min-h-6" onClick={() => setWithSpeaker(true)}>+ Add speaker (optional)</button>
       )}
     </form>
   )
@@ -125,7 +133,7 @@ function AgendaForm({ activity, onSubmit }: { activity: Activity; onSubmit: (b: 
 
 export function EventAuthoringPage() {
   const { eventId = '' } = useParams()
-  const { error, run } = useRun()
+  const { error, busy, run } = useRun()
   const [event, setEvent] = useState<AuthoringEvent | null>(null)
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<'new' | string | null>(null)
@@ -151,8 +159,8 @@ export function EventAuthoringPage() {
       setDone(message)
     })
 
-  if (loading) return <main className="p-4">Loading…</main>
-  if (!event) return <main className="mx-auto max-w-3xl p-4"><ErrorBox error={error} /></main>
+  if (loading) return <main className="page">Loading…</main>
+  if (!event) return <main className="page"><ErrorBox error={error} /></main>
 
   const locked = event.state === 'Completed' || event.state === 'Cancelled'
   const canEdit = event.capabilities.canEdit && !locked
@@ -168,113 +176,114 @@ export function EventAuthoringPage() {
   const isDraft = event.state === 'Draft'
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-4">
-      <header>
-        <Link to="/authoring/events" className="text-sm text-blue-700 underline">← My events</Link>
-        <p className="mt-2 text-sm font-medium uppercase tracking-wide text-gray-600">{isDraft ? 'Draft event' : 'Event'}</p>
-        <h1 className="text-2xl font-semibold">{event.title}</h1>
-        <p className="mt-2"><span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium">State: {event.state}</span></p>
-        {!isDraft && (
-          <nav className="mt-3 space-x-3 text-sm" aria-label="Event management">
-            <Link className="text-blue-700 underline" to={`/events/${event.id}/lifecycle`}>Manage event</Link>
-            <Link className="text-blue-700 underline" to={`/events/${event.id}/report`}>Report</Link>
+    <main className="page">
+      <PageHeader
+        title={event.title}
+        category={event.category}
+        above={(
+          <>
+            <Link to="/authoring/events" className="back-link">← My events</Link>
+            <Badge variant={STATE_BADGES[event.state]}>State: {event.state}</Badge>
+          </>
+        )}
+        actions={!isDraft && (
+          <nav className="flex flex-wrap gap-2" aria-label="Event management">
+            <Link className={buttonClass('outline')} to={`/events/${event.id}/lifecycle`}>Manage event</Link>
+            <Link className={buttonClass('outline')} to={`/events/${event.id}/report`}>Report</Link>
           </nav>
         )}
-      </header>
+      />
       <ErrorBox error={error} />
-      {done && <p role="status" className="rounded bg-green-100 p-3 text-green-800">{done}</p>}
+      {done && <Notice tone="success">{done}</Notice>}
 
       {canEdit && (
-        <section className={section} aria-labelledby="details-heading">
-          <h2 id="details-heading" className="text-lg font-semibold">1. Details</h2>
-          <form onSubmit={saveDetails} className="space-y-3" aria-label="Event details">
-            <label className="block">Title<input name="title" required defaultValue={event.title} className={field} /></label>
-            <label className="block">Description<textarea name="description" required rows={3} defaultValue={event.description} className={field} /></label>
-            <label className="block sm:w-64">Category
-              <select name="category" defaultValue={event.category} className={field}>
-                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </label>
-            <div className="flex justify-end"><button type="submit" className={btn}>Save details</button></div>
+        <FormSection title="1. Details" hint="What people read before they decide to come.">
+          <form onSubmit={saveDetails} className="form-stack" aria-label="Event details">
+            <label className="field-label">Title<input name="title" required defaultValue={event.title} className="control control-headline" /></label>
+            <label className="field-label">Description<textarea name="description" required rows={3} defaultValue={event.description} className="control" /></label>
+            <CategoryPicker defaultValue={event.category} />
+            <div><Button type="submit" variant="outline" disabled={busy}>Save details</Button></div>
           </form>
-        </section>
+        </FormSection>
       )}
 
-      <section className={section} aria-labelledby="activities-heading">
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="activities-heading" className="text-lg font-semibold">{canEdit ? '2. Activities' : 'Activities'}</h2>
+      <section className="mb-10" aria-labelledby="activities-heading">
+        <div className="flex items-center justify-between gap-2 border-t border-foreground py-6">
+          <h2 id="activities-heading">{canEdit ? '2. Activities' : 'Activities'}</h2>
           {canEdit && editing !== 'new' && (
-            <button type="button" className="rounded bg-blue-700 px-3 py-1.5 text-white" onClick={() => setEditing('new')}>Add activity</button>
+            <Button type="button" onClick={() => setEditing('new')}>Add activity</Button>
           )}
         </div>
         {event.activities.length === 0 && editing !== 'new' && (
-          <p className={hint}>No activities yet. Add at least one to publish.</p>
+          <p className="meta pb-6">No activities yet. Add at least one to publish.</p>
         )}
-        <ul className="space-y-3">
+        <ul>
           {event.activities.map((a) => (
-            <li key={a.id} className="rounded border border-gray-200 p-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <p className="font-medium">{a.title}{a.cancelled && ' (cancelled)'}</p>
-                  <p className="text-sm text-gray-600">{fmt(a.start)} - {fmt(a.end)} · {a.location ?? a.onlineLink} · capacity {a.capacity}</p>
-                </div>
-                {canEdit && !a.cancelled && (
-                  <div className="flex gap-2">
-                    <button type="button" className={btn} onClick={() => setEditing(a.id)}>Edit {a.title}</button>
-                    <button type="button" className={btn}
-                      onClick={async () => {
-                        if (await confirm({ title: 'Remove activity?', message: `Remove ${a.title} and its agenda from this event?`, confirmLabel: 'Remove activity', destructive: true }))
-                          void write('Activity removed.', (ev) => api.removeActivity(ev.id, a.id, ev.version))
-                      }}>
-                      Remove {a.title}
-                    </button>
+            <li key={a.id} className="slot">
+              <SlotTime start={a.start} end={a.end} />
+              <div className="min-w-0 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3>{a.title}{a.cancelled && ' (cancelled)'}</h3>
+                    <p className="mt-1 break-words">{a.location ?? a.onlineLink} · capacity {a.capacity}</p>
                   </div>
+                  {canEdit && !a.cancelled && (
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" size="sm" aria-label={`Edit ${a.title}`} onClick={() => setEditing(a.id)}>Edit</Button>
+                      <Button type="button" variant="outline-destructive" size="sm" aria-label={`Remove ${a.title}`}
+                        onClick={async () => {
+                          if (await confirm({ title: 'Remove activity?', message: `Remove ${a.title} and its agenda from this event?`, confirmLabel: 'Remove activity', destructive: true }))
+                            void write('Activity removed.', (ev) => api.removeActivity(ev.id, a.id, ev.version))
+                        }}>
+                        Remove
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                {a.agenda.length > 0 && (
+                  <ul className="agenda">
+                    {a.agenda.map((i) => (
+                      <li key={i.id} className="agenda-item">
+                        <time dateTime={i.time} className="agenda-time">{agendaTime(i.time, a.start)}</time>
+                        <span>{i.title}{i.speaker && ` (${i.speaker})`}</span>
+                        {canEdit && !a.cancelled && (
+                          <Button type="button" variant="ghost" size="sm" className="text-destructive" aria-label={`Remove agenda item ${i.title}`}
+                            onClick={() => write('Agenda item removed.', (ev) => api.removeAgenda(ev.id, a.id, i.id, ev.version))}>Remove</Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {canEdit && !a.cancelled && (
+                  <AgendaForm busy={busy} activity={a} onSubmit={(b) => write('Agenda item added.', (ev) => api.saveAgenda(ev.id, a.id, ev.version, b))} />
                 )}
               </div>
-              {a.agenda.length > 0 && (
-                <ul className="mt-2 space-y-1 text-sm">
-                  {a.agenda.map((i) => (
-                    <li key={i.id}>
-                      {fmt(i.time)} {i.title}{i.speaker && ` (${i.speaker})`}{' '}
-                      {canEdit && !a.cancelled && (
-                        <button type="button" className="text-red-700 underline" aria-label={`Remove agenda item ${i.title}`}
-                          onClick={() => write('Agenda item removed.', (ev) => api.removeAgenda(ev.id, a.id, i.id, ev.version))}>Remove</button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {canEdit && !a.cancelled && (
-                <AgendaForm activity={a} onSubmit={(b) => write('Agenda item added.', (ev) => api.saveAgenda(ev.id, a.id, ev.version, b))} />
-              )}
               {editing === a.id && (
-                <ActivityForm initial={a} onCancel={() => setEditing(null)}
-                  onSubmit={(b) => write('Activity saved.', (ev) => api.saveActivity(ev.id, ev.version, b, a.id))} />
+                <div className="col-span-full">
+                  <ActivityForm initial={a} busy={busy} onCancel={() => setEditing(null)}
+                    onSubmit={(b) => write('Activity saved.', (ev) => api.saveActivity(ev.id, ev.version, b, a.id))} />
+                </div>
               )}
             </li>
           ))}
         </ul>
         {editing === 'new' && (
-          <ActivityForm onCancel={() => setEditing(null)}
+          <ActivityForm busy={busy} onCancel={() => setEditing(null)}
             onSubmit={(b) => write('Activity added.', (ev) => api.saveActivity(ev.id, ev.version, b))} />
         )}
       </section>
 
       {canEdit && isDraft && event.capabilities.canPublish && (
-        <section className={section} aria-labelledby="publish-heading">
-          <h2 id="publish-heading" className="text-lg font-semibold">3. Publish</h2>
-          <p className={hint}>
-            Each activity needs a schedule, a location or online link, a capacity and a registration window.
-            If something is missing, every problem is listed when you publish.
-          </p>
-          <div className="flex justify-end">
-            <button type="button" className="rounded bg-green-700 px-4 py-2 text-white"
+        <FormSection title="3. Publish" hint="If something is missing, every problem is listed when you publish.">
+          <p>Each activity needs a schedule, a location or online link, a capacity and a registration window.</p>
+          <div>
+            <Button type="button" disabled={busy}
               onClick={async () => {
                 if (await confirm({ title: 'Publish event?', message: `Publish ${event.title}? It becomes visible in Discover and people can sign up.`, confirmLabel: 'Publish' }))
                   void write('Event published.', (ev) => api.publish(ev.id, ev.version))
-              }}>Publish event</button>
+              }}>Publish event</Button>
           </div>
-        </section>
+        </FormSection>
       )}
       {dialog}
     </main>

@@ -6,8 +6,10 @@ import type { EventCategory, EventSearchResult } from '../../api/types'
 import { CATEGORY_LABELS } from '../../lib/categories'
 import { Button } from '../../../../components/ui/button'
 import { Input } from '../../../../components/ui/input'
-import { Label } from '../../../../components/ui/label'
-import { Card, CardContent } from '../../../../components/ui/card'
+import { Notice } from '../../../../components/ui/notice'
+import { EmptyState } from '../../../../components/ui/empty-state'
+import { PageHeader } from '../../../../components/ui/page-header'
+import { EventRow } from '../../../../components/EventRow'
 
 const CATEGORIES = Object.keys(CATEGORY_LABELS) as EventCategory[]
 
@@ -95,29 +97,27 @@ export function EventSearchPage() {
 
   return (
     <main className="page">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">Find your next room full of people</p>
-          <h1>Events</h1>
-          <p className="lede">Browse workshops, talks, and gatherings across campus.</p>
-        </div>
-      </div>
+      <PageHeader title="Events" lede="Browse workshops, talks, and gatherings across campus.">
       <form onSubmit={submit} className="search-form">
-        <Label className="search-keyword">
+        <div className="search-bar">
+        <label className="field-label">
           Keyword
           <Input value={form.q} onChange={(e) => setForm({ ...form, q: e.target.value })} placeholder="Try “design”, “music”, or “career”" />
-        </Label>
-        <Label>
+        </label>
+          <Button type="submit" className="min-h-[60px] rounded-l-none bg-brand-dark px-5 text-lg hover:bg-foreground sm:px-9">Search</Button>
+        </div>
+        <label className="field-label">
           From
           <Input type="date" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} />
-        </Label>
-        <Label>
+        </label>
+        <label className="field-label">
           To
           <Input type="date" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} />
-        </Label>
-        <Label>
+        </label>
+        <label className="field-label">
           Organization
           <select
+            className="control"
             value={form.organizationId}
             onChange={(e) => setForm({ ...form, organizationId: e.target.value })}
           >
@@ -128,10 +128,10 @@ export function EventSearchPage() {
               </option>
             ))}
           </select>
-        </Label>
-        <Label>
+        </label>
+        <label className="field-label">
           Category
-          <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+          <select className="control" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
             <option value="">All categories</option>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -139,55 +139,44 @@ export function EventSearchPage() {
               </option>
             ))}
           </select>
-        </Label>
-        <Button type="submit" className="search-submit">
-          Search
-        </Button>
+        </label>
       </form>
+      </PageHeader>
 
       {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
+        <Notice tone="error">{error}</Notice>
       )}
 
       {!error && result && result.items.length === 0 && (
-        <Card className="empty">
-          <CardContent>
-            {filtered ? (
-              <>
-                <strong>No events match your search.</strong>
-                <p>Try a broader keyword or remove a filter.</p>
-              </>
-            ) : (
-              <>
-                <strong>No upcoming events yet.</strong>
-                <p>Published events appear here as soon as they are scheduled.</p>
-              </>
-            )}
-          </CardContent>
-        </Card>
+        filtered ? (
+          <EmptyState title="No events match your search."><p>Try a broader keyword or remove a filter.</p></EmptyState>
+        ) : (
+          <EmptyState title="No upcoming events yet."><p>Published events appear here as soon as they are scheduled.</p></EmptyState>
+        )
       )}
 
       {!error && result && result.items.length > 0 && (
-        <h2 className="mb-2 mt-6 text-lg font-semibold">{filtered ? 'Search results' : 'Upcoming events'}</h2>
+        <h2 className="mb-4">{filtered ? 'Search results' : 'Upcoming events'}</h2>
       )}
 
       {!error && result && result.items.length > 0 && (
-        <ul className="event-results">
+        <ul className="programme">
           {result.items.map((event) => (
-            <li key={event.id} className="event-result">
-              {/* shortcut: links to the lifecycle view until the participant event-details API (US-26) exists. */}
-              <h2><Link to={`/events/${event.id}/lifecycle`}>{event.title}</Link></h2>
-              <p className="event-organization">{event.organizationName}</p>
-              <p className="event-meta">
-                <span>{CATEGORY_LABELS[event.category]}</span> · {event.nextActivityStartsAt === null ? (
-                  formatStart(null)
-                ) : (
-                  <time dateTime={event.nextActivityStartsAt}>{formatStart(event.nextActivityStartsAt)}</time>
-                )}
-              </p>
-            </li>
+            <EventRow
+              key={event.id}
+              category={event.category}
+              categoryLabel={CATEGORY_LABELS[event.category]}
+              date={event.nextActivityStartsAt}
+              // shortcut: links to the lifecycle view until the participant event-details API (US-26) exists.
+              title={<h3 className="event-row-title"><Link className="event-row-link" to={`/events/${event.id}/lifecycle`}>{event.title}</Link></h3>}
+              organization={event.organizationName}
+            >
+              {event.nextActivityStartsAt === null ? (
+                <span>{formatStart(null)}</span>
+              ) : (
+                <time dateTime={event.nextActivityStartsAt}>{formatStart(event.nextActivityStartsAt)}</time>
+              )}
+            </EventRow>
           ))}
         </ul>
       )}
@@ -202,7 +191,7 @@ export function EventSearchPage() {
           >
             Previous
           </Button>
-          <span className="pagination-label">
+          <span className="meta">
             Page {page + 1} of {Math.max(1, Math.ceil(result.totalItems / result.size))}
           </span>
           <Button

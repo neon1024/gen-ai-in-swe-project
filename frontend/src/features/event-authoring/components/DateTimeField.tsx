@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { field } from '../lib/helpers'
 
 const STEP_MINUTES = 15
 
@@ -60,22 +59,22 @@ export function DateTimeField({
 
   return (
     <fieldset role="group" aria-label={label} className="min-w-0">
-      <legend className="text-sm font-medium">{label}</legend>
-      <div className="mt-1 flex gap-2">
+      <legend className="font-semibold">{label}</legend>
+      <div className="mt-1.5 flex gap-2">
         <input
           type="date"
           aria-label={`${label} date`}
           required={required}
           value={date}
           onChange={(e) => update(e.target.value, time)}
-          className={`${field} mt-0 flex-1`}
+          className="control flex-1"
         />
         <select
           aria-label={`${label} time`}
           required={required || Boolean(date)}
           value={time}
           onChange={(e) => update(date, e.target.value)}
-          className={`${field} mt-0 w-28`}
+          className="control w-32"
         >
           <option value="">--:--</option>
           {times.map((t) => <option key={t} value={t}>{t}</option>)}

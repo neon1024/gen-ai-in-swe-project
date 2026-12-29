@@ -16,4 +16,6 @@ test('provides an accessible campus navigation shell', () => {
     expect(screen.getByRole('link', { name })).toBeInTheDocument()
   }
   expect(screen.getByRole('heading', { name: 'Events', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#content')
+  expect(document.getElementById('content')).toContainElement(screen.getByRole('main'))
 })

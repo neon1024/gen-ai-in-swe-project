@@ -1,6 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
-import { CalendarDays, Compass, PlusCircle, Sparkles, Users } from 'lucide-react'
-import { Separator } from './ui/separator'
+import { CalendarDays, Compass, PlusCircle, Users } from 'lucide-react'
 import { Button } from './ui/button'
 import { useAuth } from '../features/authentication/context/AuthContext'
 
@@ -15,13 +14,21 @@ const links = [
 export function AppShell() {
   const { user, logout } = useAuth()
   return (
-    <div className="app-shell">
+    <div>
+      <a href="#content" className="skip-link">Skip to content</a>
       <header className="topbar">
-        <NavLink to="/events" className="brand">
-          <span className="brand-mark" aria-hidden="true"><Sparkles size={16} /></span>
-          <span>UBB / together</span>
-        </NavLink>
-        <span className="topbar-note">A better way to show up</span>
+        <NavLink to="/events" className="brand">UBB / together</NavLink>
+        {/* In the top bar on wide screens, a bottom bar on phones. */}
+        <nav className="app-nav self-stretch flex-col min-[721px]:flex" aria-label="Main navigation">
+          <div className="nav-list flex-1">
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                <link.icon size={20} aria-hidden="true" />
+                {link.label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
         {user && (
           <div className="account-menu">
             <span className="account-name">{user.displayName}</span>
@@ -29,25 +36,7 @@ export function AppShell() {
           </div>
         )}
       </header>
-      <div className="shell-body">
-        <aside className="sidebar" aria-label="Main navigation">
-          <p className="sidebar-caption">Your campus</p>
-          <nav className="nav-list">
-            {links.map((link) => (
-              <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-                <link.icon size={17} aria-hidden="true" />
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="sidebar-footer">
-            <Separator />
-            <p>Find your next room full of people.</p>
-            <NavLink to="/events">Browse events</NavLink>
-          </div>
-        </aside>
-        <div className="content"><Outlet /></div>
-      </div>
+      <div id="content" tabIndex={-1}><Outlet /></div>
     </div>
   )
 }

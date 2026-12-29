@@ -4,7 +4,8 @@ import { toast } from 'sonner'
 import { ApiError } from '../../../lib/api/client'
 import { verifyEmail, resendVerificationEmail } from '../api/authentication'
 import { Button } from '../../../components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
+import { Input } from '../../../components/ui/input'
+import { AuthLayout } from '../components/AuthLayout'
 
 export default function VerifyAccountPage() {
     const location = useLocation()
@@ -60,70 +61,58 @@ export default function VerifyAccountPage() {
     }
 
     return (
-        <main className="auth-page">
-            <Card className="auth-card">
-                <CardHeader>
-                    <CardTitle>
-                        {loading
-                            ? 'Verifying your email'
-                            : verified
-                                ? 'Email verified'
-                                : 'Email verification'}
-                    </CardTitle>
-                </CardHeader>
+        <AuthLayout title={loading ? 'Verifying your email' : verified ? 'Email verified' : 'Email verification'}>
+            {loading ? (
+                <p>Please wait while we verify your email address...</p>
+            ) : verified ? (
+                <>
+                    <p>
+                        Your email address has been successfully verified.
+                        Your account is now active.
+                    </p>
 
-                <CardContent>
-                    <div className="form-stack">
-                        {loading ? (
-                            <p>Please wait while we verify your email address...</p>
-                        ) : verified ? (
-                            <>
-                                <p>
-                                    Your email address has been successfully verified.
-                                    Your account is now active.
-                                </p>
+                    <Button
+                        type="button"
+                        onClick={() => navigate('/login', { replace: true })}
+                    >
+                        Continue
+                    </Button>
+                </>
+            ) : (
+                <div className="form-stack">
+                    <p>
+                        {!token
+                            ? 'The verification link is missing or invalid.'
+                            : 'Your verification link is invalid or has expired. Please request a new verification email.'}
+                    </p>
 
-                                <Button
-                                    type="button"
-                                    onClick={() => navigate('/login', { replace: true })}
-                                >
-                                    Continue
-                                </Button>
-                            </>
-                        ) : (
-                            <>
-                                <p>
-                                    {!token
-                                        ? 'The verification link is missing or invalid.'
-                                        : 'Your verification link is invalid or has expired. Please request a new verification email.'}
-                                </p>
+                    <label className="field-label">
+                        Email
+                        <Input
+                            type="email"
+                            autoComplete="email"
+                            placeholder="Enter your email address"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            required
+                        />
+                    </label>
 
-                                <input
-                                    type="email"
-                                    placeholder="Enter your email address"
-                                    value={email}
-                                    onChange={(event) => setEmail(event.target.value)}
-                                    required
-                                />
+                    <Button
+                        type="button"
+                        onClick={handleResend}
+                        disabled={resending || !email.trim()}
+                    >
+                        {resending ? 'Sending...' : 'Resend verification email'}
+                    </Button>
+                </div>
+            )}
 
-                                <Button
-                                    type="button"
-                                    onClick={handleResend}
-                                    disabled={resending || !email.trim()}
-                                >
-                                    {resending ? 'Sending...' : 'Resend verification email'}
-                                </Button>
-                            </>
-                        )}
-                    </div>
-
-                    {!loading && (
-                        <p className="auth-switch">
-                            <Link to="/login">Back to sign in</Link>
-                        </p>
-                    )}
-                </CardContent>
-            </Card>
-        </main>
+            {!loading && (
+                <p>
+                    <Link className="text-link" to="/login">Back to sign in</Link>
+                </p>
+            )}
+        </AuthLayout>
     )
 }

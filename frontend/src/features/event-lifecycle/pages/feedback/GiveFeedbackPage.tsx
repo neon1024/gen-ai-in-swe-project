@@ -3,6 +3,9 @@ import { useParams } from 'react-router'
 import { ApiError } from '../../../../lib/api/client'
 import { getEligibility, giveFeedback } from '../../api/feedback'
 import type { FeedbackEligibilityView } from '../../api/types'
+import { Button } from '../../../../components/ui/button'
+import { Notice } from '../../../../components/ui/notice'
+import { PageHeader } from '../../../../components/ui/page-header'
 import { toast } from 'sonner'
 
 const REASON_MESSAGES: Record<string, string> = {
@@ -66,24 +69,21 @@ export function GiveFeedbackPage() {
   }
 
   return (
-    <main className="page feedback-page">
-      <p className="eyebrow">Help the next person choose well</p>
-      <h1>Give feedback</h1>
+    <main className="page">
+      <PageHeader title="Give feedback" lede="Help the next person choose well." />
       {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
+        <Notice tone="error">{error}</Notice>
       )}
-      {done && <p className="notice success">Thank you for your feedback.</p>}
+      {done && <Notice tone="success">Thank you for your feedback.</Notice>}
       {!done && eligibility && !eligibility.eligible && (
-        <p className="notice muted-notice">
+        <Notice tone="info">
           {REASON_MESSAGES[eligibility.reason ?? ''] ?? 'You cannot give feedback for this activity.'}
-        </p>
+        </Notice>
       )}
       {!done && eligibility?.eligible && (
-        <form onSubmit={submit} className="feedback-form">
+        <form onSubmit={submit} className="form-stack max-w-2xl">
           <fieldset>
-            <legend className="mb-1 font-medium">Rating</legend>
+            <legend className="font-semibold">Rating</legend>
             <div className="rating-options">
               {[1, 2, 3, 4, 5].map((value) => (
                 <label key={value} className="rating-option">
@@ -100,7 +100,7 @@ export function GiveFeedbackPage() {
             </div>
           </fieldset>
           <div>
-            <label htmlFor="feedback-comment" className="mb-1 block font-medium">
+            <label htmlFor="feedback-comment" className="mb-1.5 block font-semibold">
               Comment (optional)
             </label>
             <textarea
@@ -109,12 +109,12 @@ export function GiveFeedbackPage() {
               rows={5}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              className="feedback-comment"
+              className="control"
             />
           </div>
-          <button type="submit" disabled={submitting} className="button primary">
+          <Button type="submit" disabled={submitting} className="justify-self-start">
             Submit feedback
-          </button>
+          </Button>
         </form>
       )}
     </main>

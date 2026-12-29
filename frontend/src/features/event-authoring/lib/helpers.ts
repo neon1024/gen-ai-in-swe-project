@@ -1,24 +1,25 @@
 import { useState } from 'react'
 import { AuthoringError } from '../api/authoring'
 
-export const field = 'mt-1 block w-full rounded border border-gray-300 p-2'
-export const btn = 'rounded border border-gray-400 px-3 py-1'
-
 export function messageOf(e: unknown): AuthoringError | string {
   return e instanceof AuthoringError ? e : 'Something went wrong. Please try again.'
 }
 
 export function useRun() {
   const [error, setError] = useState<AuthoringError | string | null>(null)
+  const [busy, setBusy] = useState(false)
   async function run(action: () => Promise<void>) {
+    setBusy(true)
     try {
       await action()
       setError(null)
     } catch (e) {
       setError(messageOf(e))
+    } finally {
+      setBusy(false)
     }
   }
-  return { error, run }
+  return { error, busy, run }
 }
 
 /** ISO instant -> value for <input type="datetime-local"> in the browser's zone. */

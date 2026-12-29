@@ -40,6 +40,7 @@ Migrations live in `backend/src/main/resources/db/migration/eventlifecycle/` and
 |---|---|
 | `V2026111001__lifecycle_create_event_activity_agenda.sql` | `lifecycle_event`, `lifecycle_activity`, `lifecycle_agenda_item` |
 | `V2026111002__lifecycle_create_feedback.sql` | `lifecycle_feedback` |
+| `V2026122901__lifecycle_copy_state_to_authoring.sql` | Nothing; repairs authoring rows of events cancelled or completed before lifecycle copied its state back (D-015) |
 
 | Table | Key columns and constraints |
 |---|---|
@@ -81,6 +82,7 @@ Ports live in `shared.ports`. Unimplemented ports retain their `@Component` stub
 
 The membership endpoints, PostgreSQL schema, business rules and demo identity boundary are documented in the [organization membership contract](organization-membership-contract.md).
 | | `void eventCancelled(eventId, recipients)` | Notify users of an event cancellation. | neon1024 | logs ids at INFO |
+| `AuthoringStatePort` | `void stateChanged(event)` | Copy the event state and cancelled activities to the authoring event with the same id. | jose03pedro | `LifecycleStateWriteback` (authoring module), in the same transaction. Interim until K-7. |
 
 `JpaOrganizationDirectory` and `JpaEventTeamDirectory` implement the event-authoring access ports; the lifecycle adapters above expose the separate event-lifecycle port contracts.
 
@@ -282,6 +284,7 @@ Opening talk,2027-04-01T10:00:00Z,SCHEDULED,4,2,3,75.0,4.33,3
 | BR-04 cascade | When the cancelled activity was the last non-cancelled one, the event becomes CANCELLED in the same transaction and `NotificationPort.eventCancelled(eventId, recipients)` is also called. |
 | Event cancel | `cancelAllSignups` is called once for every activity that was SCHEDULED, the event and those activities become CANCELLED, and `eventCancelled` is called once with the union of the recipients. Already cancelled activities are not touched. |
 | Rejected requests | Nothing is cancelled and no notification is sent. |
+| Authoring copy | `AuthoringStatePort.stateChanged(event)` runs in the same transaction, so My events, authoring and the organization owner check see the cancellation. |
 | Notifications | Sent after the state change, in the same transaction, so a failing port rolls the change back. |
 | Concurrency | Both cancel paths load the event with an optimistic force-increment lock, so every cancel bumps the event version and the loser of a race gets 409 `CONCURRENT_MODIFICATION`. |
 
@@ -302,6 +305,7 @@ Opening talk,2027-04-01T10:00:00Z,SCHEDULED,4,2,3,75.0,4.33,3
 | Selection | Every PUBLISHED event whose last non-cancelled activity has `endsAt <= now` becomes COMPLETED with `completedAt = now` (US-23, BR-04). Events with no scheduled activity are skipped. DRAFT, COMPLETED and CANCELLED events are never selected (BR-01). |
 | Idempotency | A completed event is no longer selected, so a repeated run completes nothing. |
 | Transaction | One transaction per run. A concurrent cancellation of a selected event fails the save, the run rolls back and the next run retries. |
+| Authoring copy | `AuthoringStatePort.stateChanged(event)` is called for each completed event, in the same transaction. |
 
 ## Provided interfaces
 

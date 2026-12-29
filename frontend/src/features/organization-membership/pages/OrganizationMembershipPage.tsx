@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../authentication/context/AuthContext'
 import { useConfirm, type ConfirmOptions } from '../../../components/ui/use-confirm'
+import { Badge, type BadgeVariant } from '../../../components/ui/badge'
+import { Button } from '../../../components/ui/button'
+import { EmptyState } from '../../../components/ui/empty-state'
+import { Notice } from '../../../components/ui/notice'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Tabs, TabsList, TabsTrigger } from '../../../components/ui/tabs'
 import {
   organizationMembershipApi,
@@ -46,6 +51,12 @@ function statusLabel(organization: OrganizationMembership): string {
     default:
       return 'No request'
   }
+}
+
+function statusVariant(organization: OrganizationMembership): BadgeVariant {
+  if (organization.member || organization.requestStatus === 'APPROVED') return 'success'
+  if (organization.requestStatus === 'PENDING') return 'warning'
+  return organization.requestStatus === 'REJECTED' ? 'destructive' : 'default'
 }
 
 export function OrganizationMembershipPage({
@@ -157,28 +168,21 @@ export function OrganizationMembershipPage({
   const shown = tab === 'mine' ? mine : others
 
   return (
-    <main className="mx-auto max-w-5xl p-4">
-      <header className="mb-6">
-        <p className="text-sm font-medium uppercase tracking-wide text-gray-600">Organization membership</p>
-        <h1 className="mt-1 text-2xl font-semibold">Organizations</h1>
-        <p className="mt-2 text-gray-700">
-          See the organizations you belong to, or discover others and ask to join.
-        </p>
-      </header>
+    <main className="page">
+      <PageHeader
+        title="Organizations"
+        lede="See the organizations you belong to, or discover others and ask to join."
+      />
 
       {error && (
-        <p role="alert" className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-800">
-          {error}
-        </p>
+        <Notice tone="error">{error}</Notice>
       )}
       {announcement && (
-        <p role="status" className="mb-4 rounded border border-green-300 bg-green-50 p-3 text-green-900">
-          {announcement}
-        </p>
+        <Notice tone="success">{announcement}</Notice>
       )}
-      {loading && <p role="status" className="mb-4 text-gray-700">Loading organizations…</p>}
+      {loading && <p role="status" className="meta mb-4">Loading organizations…</p>}
 
-      <Tabs value={tab} onValueChange={(value) => setSelectedTab(value as OrganizationTab)} className="mb-4">
+      <Tabs value={tab} onValueChange={(value) => setSelectedTab(value as OrganizationTab)} className="mb-2">
         <TabsList aria-label="Organization lists">
           <TabsTrigger value="mine">My organizations ({mine.length})</TabsTrigger>
           <TabsTrigger value="discover">Discover ({others.length})</TabsTrigger>
@@ -187,27 +191,25 @@ export function OrganizationMembershipPage({
 
       <div role="tabpanel" aria-label={tab === 'mine' ? 'My organizations' : 'Discover'}>
       {!loading && shown.length === 0 && (
-        <p className="rounded border border-dashed border-gray-300 p-6 text-center text-gray-700">
-          {tab === 'mine'
+        <EmptyState title={tab === 'mine'
             ? 'You are not a member of any organization yet. Open Discover to find one.'
-            : 'You are already a member of every organization.'}
-        </p>
+            : 'You are already a member of every organization.'} />
       )}
-      <ul className="space-y-4">
+      <ul>
         {shown.map((organization) => {
           const admin = adminData[organization.id]
           return (
-            <li key={organization.id} className="rounded border border-gray-200 p-4">
+            <li key={organization.id} className="panel">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h2 className="text-lg font-medium">{organization.name}</h2>
-                  <p className="mt-1 text-sm text-gray-700">{organization.description}</p>
-                  <p className="mt-2 text-sm" aria-label={`${organization.name} membership status`}>
-                    Status: <span className="font-medium">{statusLabel(organization)}</span>
+                  <h2>{organization.name}</h2>
+                  <p className="mt-1 text-muted-foreground">{organization.description}</p>
+                  <p className="mt-3" aria-label={`${organization.name} membership status`}>
+                    <Badge variant={statusVariant(organization)}>{statusLabel(organization)}</Badge>
                   </p>
                 </div>
                 {organization.member ? (
-                  <button
+                  <Button
                     type="button"
                     disabled={loading || busyAction !== null}
                     onClick={() => void runAction(
@@ -222,39 +224,38 @@ export function OrganizationMembershipPage({
                         destructive: true,
                       },
                     )}
-                    className="rounded border border-gray-400 px-3 py-2 text-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    variant="outline"
                   >
                     Leave organization
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
                     type="button"
                     disabled={loading || busyAction !== null}
                     onClick={() => changeJoinRequest(organization)}
-                    className="rounded bg-blue-700 px-3 py-2 text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {organization.requestStatus === 'PENDING'
                       ? 'Withdraw request'
                       : organization.requestStatus === 'REJECTED'
                         ? 'Request to join again'
                         : 'Request to join'}
-                  </button>
+                  </Button>
                 )}
               </div>
 
               {admin && (
-                <div className="mt-5 grid gap-6 border-t border-gray-200 pt-4 md:grid-cols-2">
+                <div className="mt-7 grid gap-x-12 gap-y-8 bg-muted p-5 sm:p-6 md:grid-cols-2">
                   <section aria-label={`${organization.name} pending requests`}>
-                    <h3 className="font-semibold">Pending join requests</h3>
+                    <h3>Pending join requests</h3>
                     {admin.requests.length === 0 ? (
-                      <p className="mt-2 text-sm text-gray-600">No pending requests.</p>
+                      <p className="meta mt-2">No pending requests.</p>
                     ) : (
-                      <ul className="mt-2 space-y-2">
+                      <ul className="mt-2 divide-y divide-border">
                         {admin.requests.map((request) => (
-                          <li key={request.id} className="flex flex-wrap items-center justify-between gap-2 rounded bg-gray-50 p-3">
-                            <span className="break-all text-sm">{request.applicantName ?? request.applicantId}</span>
+                          <li key={request.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                            <span className="break-words font-medium">{request.applicantName ?? request.applicantId}</span>
                             <div className="flex gap-2">
-                              <button
+                              <Button
                                 type="button"
                                 disabled={busyAction !== null}
                                 onClick={() => void runAction(
@@ -262,11 +263,11 @@ export function OrganizationMembershipPage({
                                   'Join request approved.',
                                   () => service.approveRequest(organization.id, request.id),
                                 )}
-                                className="rounded bg-green-700 px-3 py-1.5 text-sm text-white disabled:opacity-60"
+                                size="sm"
                               >
                                 Accept
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
                                 disabled={busyAction !== null}
                                 onClick={() => void runAction(
@@ -280,10 +281,10 @@ export function OrganizationMembershipPage({
                                     destructive: true,
                                   },
                                 )}
-                                className="rounded border border-gray-400 px-3 py-1.5 text-sm disabled:opacity-60"
+                                variant="outline" size="sm"
                               >
                                 Reject
-                              </button>
+                              </Button>
                             </div>
                           </li>
                         ))}
@@ -292,12 +293,12 @@ export function OrganizationMembershipPage({
                   </section>
 
                   <section aria-label={`${organization.name} members`}>
-                    <h3 className="font-semibold">Members</h3>
-                    <ul className="mt-2 space-y-2">
+                    <h3>Members</h3>
+                    <ul className="mt-2 divide-y divide-border">
                       {admin.members.map((member) => (
-                        <li key={member.userId} className="rounded bg-gray-50 p-3">
+                        <li key={member.userId} className="py-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="break-all text-sm">{member.displayName ?? member.userId}</span>
+                            <span className="break-words font-medium">{member.displayName ?? member.userId}</span>
                             <div className="flex flex-wrap items-center gap-2">
                               <label className="sr-only" htmlFor={`role-${organization.id}-${member.userId}`}>
                                 Role for {member.displayName ?? member.userId}
@@ -305,7 +306,7 @@ export function OrganizationMembershipPage({
                               <select
                                 id={`role-${organization.id}-${member.userId}`}
                                 aria-label={`Role for ${member.displayName ?? member.userId}`}
-                                className="rounded border border-gray-300 bg-white px-2 py-1 text-sm"
+                                className="control w-auto text-sm sm:min-h-9 sm:py-1"
                                 value={member.role}
                                 disabled={busyAction !== null}
                                 onChange={(event) => {
@@ -319,7 +320,7 @@ export function OrganizationMembershipPage({
                                 <option value="ORG_ADMIN">Org Admin</option>
                               </select>
                               {member.userId !== userId && (
-                                <button
+                                <Button
                                   type="button"
                                   disabled={busyAction !== null}
                                   onClick={() => void runAction(
@@ -333,14 +334,14 @@ export function OrganizationMembershipPage({
                                       destructive: true,
                                     },
                                   )}
-                                  className="rounded border border-red-400 px-2 py-1 text-sm text-red-800 disabled:opacity-60"
+                                  variant="outline-destructive" size="sm"
                                 >
                                   Remove
-                                </button>
+                                </Button>
                               )}
                             </div>
                           </div>
-                          <p className="mt-2 text-xs text-gray-600">
+                          <p className="meta mt-1">
                             Event-team assignments: {member.eventTeamAssignmentCount}
                             {member.ownsActiveEvents ? ' · Owns a draft or published event' : ''}
                           </p>

@@ -1,14 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { CATEGORIES, createDraft, type Category } from '../api/authoring'
-import { field, useRun } from '../lib/helpers'
+import { createDraft, type Category } from '../api/authoring'
+import { Button } from '../../../components/ui/button'
+import { EventRow } from '../../../components/EventRow'
+import { FormSection } from '../../../components/ui/form-section'
+import { PageHeader } from '../../../components/ui/page-header'
+import { useRun } from '../lib/helpers'
+import { CategoryPicker } from '../components/CategoryPicker'
 import { ErrorBox } from '../components/ErrorBox'
 import { organizationMembershipApi, type OrganizationMembership } from '../../organization-membership/api/organizationMembershipService'
 
 export function NewEventPage() {
   const navigate = useNavigate()
-  const { error, run } = useRun()
-  const [category, setCategory] = useState<Category>('Workshop')
+  const { error, busy, run } = useRun()
+  const [preview, setPreview] = useState({ title: '', category: 'Workshop', organizationRef: '' })
   const [organizations, setOrganizations] = useState<OrganizationMembership[] | null>(null)
 
   // Only organizers and admins may create drafts (BR-04), so offer just those organizations.
@@ -27,43 +32,56 @@ export function NewEventPage() {
     void run(async () => {
       const created = await createDraft({
         title: String(f.get('title')), description: String(f.get('description')),
-        category, organizationRef: String(f.get('organizationRef')),
+        category: f.get('category') as Category, organizationRef: String(f.get('organizationRef')),
       })
       navigate(`/authoring/events/${created.id}`)
     })
   }
 
+  function updatePreview(e: FormEvent<HTMLFormElement>) {
+    const f = new FormData(e.currentTarget)
+    setPreview({ title: String(f.get('title')), category: String(f.get('category')), organizationRef: String(f.get('organizationRef') ?? '') })
+  }
+  const previewOrganization = organizations?.find((o) => o.id === preview.organizationRef) ?? organizations?.[0]
+
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-4">
-      <header>
-        <p className="text-sm font-medium uppercase tracking-wide text-gray-600">New event</p>
-        <h1 className="text-2xl font-semibold">Create a draft event</h1>
-        <p className="mt-2 text-gray-700">
-          Start with the basics. After creating the draft you add activities and publish it.
-        </p>
-      </header>
+    <main className="page">
+      <PageHeader
+        title="Create a draft event"
+        lede="Start with the basics. After creating the draft you add activities and publish it."
+      />
       <ErrorBox error={error} />
-      <form onSubmit={submit} className="space-y-4 rounded-lg border border-gray-200 bg-white p-4">
-        <label className="block">Organization
-          <select name="organizationRef" required className={field}>
-            {organizations?.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-          </select>
-        </label>
-        {organizations?.length === 0 && (
-          <p role="status" className="text-sm text-gray-700">
-            You need the Organizer or Org Admin role in an organization to create events.
-          </p>
-        )}
-        <label className="block">Title<input name="title" required placeholder="For example: Intro to machine learning" className={field} /></label>
-        <label className="block sm:w-64">Category
-          <select value={category} onChange={(e) => setCategory(e.target.value as Category)} className={field}>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        </label>
-        <label className="block">Description<textarea name="description" required rows={4} placeholder="What will participants do or learn?" className={field} /></label>
-        <div className="flex justify-end">
-          <button type="submit" disabled={!organizations?.length} className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">Create draft</button>
-        </div>
+      <form onSubmit={submit} onChange={updatePreview}>
+        <FormSection title="The event" hint="People see the title first. Say what it is, not only its name.">
+          <label className="field-label">Title<input name="title" required placeholder="For example: Intro to machine learning" className="control control-headline" /></label>
+          <label className="field-label">Description<textarea name="description" required rows={5} placeholder="What will participants do or learn?" className="control" /></label>
+          <CategoryPicker defaultValue="Workshop" />
+        </FormSection>
+        <FormSection title="Who runs it" hint="Only organizations where you are an Organizer or Org Admin.">
+          <label className="field-label">Organization
+            <select name="organizationRef" required className="control">
+              {organizations?.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            </select>
+          </label>
+          {organizations?.length === 0 && (
+            <p role="status" className="meta">
+              You need the Organizer or Org Admin role in an organization to create events.
+            </p>
+          )}
+        </FormSection>
+        <FormSection title="Preview" hint="How it will look in Discover. The date comes from the first activity you add.">
+          <div className="programme wide">
+            <EventRow
+              as="div"
+              category={preview.category}
+              categoryLabel={preview.category}
+              date={null}
+              title={preview.title.trim() || 'Your event title'}
+              organization={previewOrganization?.name ?? 'Your organization'}
+            />
+          </div>
+          <div><Button type="submit" disabled={busy || !organizations?.length}>{busy && organizations ? 'Creating…' : 'Create draft'}</Button></div>
+        </FormSection>
       </form>
     </main>
   )
